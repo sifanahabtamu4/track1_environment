@@ -7,7 +7,7 @@
 Athar is a phone-friendly web app for off-road convoy leaders. One leader's route choice is followed by 10–20 vehicles, so the leader is the person to reach. Athar:
 
 - **checks a route** (GPX or KML upload, or drawn by tapping on the map) against EAD Critical Habitat (EAD habitat layer 147), and shows where the route crosses habitat and for how far;
-- **splits habitat crossings into on-track and off-track** when existing tracks are loaded. Driving on an existing track adds little new damage, so the headline is habitat crossed **off** existing tracks. The total is always shown too;
+- **splits habitat crossings into on-track and off-track** when existing tracks are loaded. Driving on an existing track adds little new damage, so the headline is habitat crossed **off** existing tracks. The total is always shown too. With no tracks loaded, the headline is the total inside habitat, and the app says the on/off-track split is not available;
 - **suggests detours** that stay close to the driver's own route, and never suggests one for a stretch that is on an existing track;
 - **lets the leader review every detour** side by side on satellite imagery, accept or reject it, and export the revised route as GPX;
 - **warns while driving** (live mode): sound, screen flash, banner and vibration (Android) when heading toward habitat or a no-go area, when off the route, and when inside habitat, with the shortest way out;
@@ -29,7 +29,7 @@ That GPS file has only one point every ~158 m (median), so the app shows a **spa
 4. **Export**: tick the responsibility notice, then download the revised route (accepted detours only).
 5. **Live**: press **Start trip** (this also enables sound). In Al Dhafra mode the passenger operates the phone. **Replay** plays a GPX through live mode without driving.
 
-**Test area mode:** draw test areas and a no-go area (or press "Load example test areas"), save them as GeoJSON so every tester gets the same areas, and walk the revised route in live mode. Phone GPS is only accurate to about 5–10 m, so in this mode detours keep 25 m clear of test areas and no-go areas, the warning comes within 15 m of an area (by distance, not heading), alerts need 3 GPS readings in a row, and a trip finishes within 12 m of the end. Test areas should be 20–30 m across, on a walk of about 400–500 m. Areas must be at least about 60 m apart if the route should pass between them; closer areas merge into one zone that the route goes around.
+**Test area mode:** draw test areas and a no-go area (or press "Load example test areas"), save them as GeoJSON so every tester gets the same areas, and walk the revised route in live mode. Phone GPS is only accurate to about 5–10 m, so in this mode detours keep 25 m clear of test areas and no-go areas, the warning comes within 15 m of an area (by distance, not heading), alerts need 3 GPS readings in a row, a walker counts as off route after 20 m for 5 s, and a trip finishes within 12 m of the end. Switching between Al Dhafra and Test area mode clears the loaded route (the app asks first); drawn shapes stay with their mode. Test areas should be 20–30 m across, on a walk of about 400–500 m. Areas must be at least about 60 m apart if the route should pass between them; closer areas merge into one zone that the route goes around.
 
 ## Run it locally
 
@@ -70,7 +70,7 @@ The route engine runs in a Web Worker, in UTM zone 40N (EPSG:32640) like the Pyt
 - **Detours are not checked for terrain, slope, fences or access.** Every detour is a suggestion on untested ground, and the leader must confirm it before export.
 - A GPS track **cannot show whether a vehicle followed an existing track**. Sparse GPS files make the on-track/off-track split unreliable.
 - The 15 m existing-track corridor, the 40 km/h average speed and the 20 L/100 km fuel use are assumptions (see [DECISIONS.md](DECISIONS.md)).
-- Phone GPS error is about 5–10 m. Test area mode allows for it (25 m planning margin, 15 m distance-only warning, 3 readings per alert). In the desk test, a walker heading straight into an area was warned before entering in 20 of 20 runs with each GPS error model (median 8–9 s before), and a walker following the revised route got no false inside alerts and 1 false warning in 40 runs. Real phones have not been tested yet.
+- Phone GPS error is about 5–10 m. Test area mode allows for it (25 m planning margin, 15 m distance-only warning, 3 readings per alert). In the desk test, a walker heading straight into an area was warned before entering in 20 of 20 runs with each GPS error model (median 8–9 s before), and a walker following the revised route got no false inside alerts and 1 false warning in 40 runs. With 1.5 m or 3 m of walker wobble added, there were no false off-route alerts in 20 runs each. Real phones have not been tested yet.
 - The app's live-trip numbers are for display. The official figure comes from running `analysis/route_habitat_check.py` on the exported GPX.
 
 ## Repository layout

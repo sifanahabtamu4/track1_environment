@@ -8,6 +8,7 @@
 - **Update 2:** existing tracks added as Milestone 3 core: section 5.3 (trip types moved to 5.4), check 3b, three items in section 13.
 - **Update 3:** spot-check version 2 facts (section 5.3), sparse GPS warning (section 6, item 2, and section 7.3), Asab headline wording (section 11), demo default view (section 6, item 1), check 3b(vi).
 - **Update 4:** answers to the build report: grid-cell limitation (section 5.1) and checks 5(a) and 5(c) reworded to the reference behaviour; walking-mode planning margin and warning logic (sections 5.2, 7.1, 7.2), Test A site rules (section 10); satellite imagery through the Esri Basemap Styles service with an API key and a street-map fallback (section 8, section 11); sunset and fuel-range extras accepted while off unless their inputs are entered (section 6). After the check 7 trade-off, the team chose a 25 m planning margin, a 15 m warning and 3 readings (14 Dec 2026).
+- **Update 5:** fixes from an independent review: switching mode clears the route (section 6, item 1); headline wording with no tracks loaded (section 5.3, rule 6); "Within 25 m of test areas" in Test area mode (section 6, item 2); legend collapsed on phones (section 8); walking off-route 20 m for 5 s (section 7.2) and a 3 m wobble scenario in check 7 (section 9); a UI check for the mode switch (section 9, check 9). The 404 for `data/asab_tracks.geojson` is known and accepted (handled silently).
 
 This file holds every decision the team has already made. Build exactly this. Where anything here conflicts with existing code, or something is unclear, **stop and ask**; don't guess.
 
@@ -183,7 +184,7 @@ The walking values are the Al Dhafra values scaled down, then adjusted for phone
    - **on-track** = habitat AND track corridor;
    - **off-track** = habitat AND NOT track corridor.
 5. **Detours are suggested only for off-track stretches.** On-track sections are labelled **"On existing track: low added impact"**.
-6. **Headline = km of habitat crossed off existing tracks.** Always show all three numbers together (total / on track / off track). Never hide the total.
+6. **Headline = km of habitat crossed off existing tracks.** Always show all three numbers together (total / on track / off track). Never hide the total. **Update 5:** use the "off existing tracks" headline only when at least one track is loaded. With no tracks loaded, the headline is "X km inside Critical Habitat" (in Test area mode, "X m inside test areas"), with the line "Existing tracks: none loaded, so the on/off-track split is not available".
 7. **With no tracks loaded, the engine behaves exactly as before,** so check 2 (0.90 km, 108.8 km, 11 stretches) stays valid.
 8. **Colour:** existing tracks are **grey dashed lines**. Not green, amber or red.
 
@@ -204,11 +205,11 @@ If `data/asab_tracks.geojson` doesn't exist yet, build and test the feature with
 1. **Home map:**
    - satellite background, habitat in amber, no-go areas in purple hatching;
    - "Upload route" and "Draw route" buttons;
-   - mode switch: **Al Dhafra** / **Test area**.
+   - mode switch: **Al Dhafra** / **Test area**. **Update 5:** switching mode clears the loaded route, its detours, the check results and the live display. If a route is loaded, first ask "Switching mode clears the current route. Continue?".
    - **Demo default (Update 3):** when the Asab route is loaded, open the map on S03–S10 (about 23.33–23.43°N, 54.49–54.54°E), not S02.
 2. **Route check:**
    - route sections inside habitat in red;
-   - figures: total km, km inside habitat and %, number of habitat patches crossed, km within 200 m of habitat;
+   - figures: total km, km inside habitat and %, number of habitat patches crossed, km within 200 m of habitat (**Update 5:** in Test area mode, "Within 25 m of test areas", the planning margin);
    - a **green "Checked: no habitat crossed"** result when the route crosses none;
    - a **data date notice:** "EAD habitat map based on 2011–2013 imagery."
    - **Sparse GPS warning (Update 3, core):** on route upload, compute the median and the 90th-percentile spacing between consecutive points. If the median spacing is over **50 m** [ASSUMPTION, in `DECISIONS.md`], show: "Sparse GPS track: one point every ~X m. Crossing figures are approximate, and the on-track/off-track split is unreliable." Show it in the route check results and in the trip report.
@@ -263,7 +264,7 @@ Free-roaming mode uses only the habitat warning and the inside-habitat rows.
 |---|---|---|
 | Warning distance | 500 m (Athar plan: early enough that no sudden turns are needed) | 15 m, distance only (Update 4; team decision after check 7, 14 Dec 2026) |
 | Readings in a row needed for a warning or an inside alert | 1 | 3 (Update 4; confirmed by the team after check 7, 14 Dec 2026) |
-| Off-route distance / time | 75 m for 10 s | 10 m for 3 s |
+| Off-route distance / time | 75 m for 10 s | 20 m for 5 s (Update 5) [ASSUMPTION]. Safe because routes keep 25 m from areas and the 15 m area warning still fires before anyone reaches an area |
 | GPS accuracy limit | 30 m | 15 m |
 | Cooldown between reroutes | 15 s | 5 s |
 | Arrival distance | 50 m | 12 m, so trips auto-finish despite GPS error (Update 4) [ASSUMPTION] |
@@ -292,7 +293,7 @@ The app's own number is for display only. The **official figure** comes from run
 - Test protected areas: amber + dashed outline + the label "Test area (not real habitat)".
 - Existing tracks: **grey dashed lines** (section 5.3).
 
-**Every map shows:** a legend, a scale bar, a north arrow, and the attribution line for EAD and the imagery provider.
+**Every map shows:** a legend, a scale bar, a north arrow, and the attribution line for EAD and the imagery provider. **Update 5:** the legend starts collapsed on screens narrower than 600 px (tap "Legend" to open) and open on wider screens.
 
 **Labels:**
 - Only EAD data is ever called "Critical Habitat".
@@ -340,7 +341,9 @@ Report each check's actual numbers.
 6. **Phones:** open the GitHub Pages link on **one iPhone and one Android**. Check GPS, sound, banner and recording on each. On Android also check vibration.
 7. **Walking settings, desk test:** replay a made-up walk with random GPS error of 5–10 m along a test route. Expect no false off-route alerts, and a warning when the walk heads into an area. If this fails, adjust the walking settings and report the change.
    **Acceptance (Update 4):** 0 false inside alerts in 40 runs; on average 1 or fewer false warnings per correctly followed walk with drifting GPS error; a warning before entering an area in at least 19 of 20 deliberate approaches; the replay auto-finishes. If the settings can't meet this, report the trade-off with numbers and propose values.
+   **Acceptance (Update 5):** follow-route scenarios include walker wobble of 1.5 m and 3 m on top of drifting GPS error. For every follow-route scenario: at most 1 of 20 runs with a false off-route alert, 0 false inside alerts, at most 1 false warning per walk on average. Deliberate approaches: warned before entering in 20 of 20.
 8. **The whole flow,** done once start to finish in Test area mode on a phone before Monday's testers arrive.
+9. **Mode switch (Update 5):** load practice route 1 in Al Dhafra mode and switch to Test area mode. Expect the question "Switching mode clears the current route. Continue?"; Cancel keeps the route and mode; OK clears the route, detours, check results and live display, and no "Checked: no test area crossed" result appears.
 
 ---
 

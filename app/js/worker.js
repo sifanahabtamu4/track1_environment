@@ -29,7 +29,7 @@ function serialiseAnalysis(res, partsUTM) {
     const cum = g.cumulative(p.pts);
     const piece = (iv) => ll(g.substring(p.pts, cum, iv[0], iv[1]));
     return {
-      length: p.length, total: p.split.total, on: p.split.onLen, off: p.split.offLen, within200: p.within200,
+      length: p.length, total: p.split.total, on: p.split.onLen, off: p.split.offLen, withinNear: p.withinNear, nearDist: p.nearDist,
       startsInside: p.startsInside, endsInside: p.endsInside, outsideCoverage: p.outsideCoverage || 0,
       redOff: p.split.off.map(piece), redOn: p.split.on.map(piece), nogo: (p.nogo || []).map(piece),
     };
@@ -39,7 +39,7 @@ function serialiseAnalysis(res, partsUTM) {
     parts,
     totals: {
       length: m.length, total: m.total, on: m.on, off: m.off, patches: m.patches,
-      within200: parts.reduce((a, p) => a + p.within200, 0),
+      withinNear: parts.reduce((a, p) => a + p.withinNear, 0), nearDist: res.parts.length ? res.parts[0].nearDist : 200,
       outsideCoverage: parts.reduce((a, p) => a + p.outsideCoverage, 0),
       startsOrEndsInside: parts.some((p) => p.startsInside || p.endsInside),
       nogoEntered: parts.reduce((a, p) => a + p.nogo.length, 0) > 0,

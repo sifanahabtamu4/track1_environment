@@ -25,7 +25,7 @@
     },
     walking: {
       cell: 2, habitatCost: 30, corridor: 60, maxExtra: 150, mergeGap: 30, margin: 10, trackHalfWidth: 2,
-      warnDist: 15, offRouteDist: 10, offRouteTime: 3, accuracyLimit: 15, cooldown: 5, arrivalDist: 12,
+      warnDist: 15, offRouteDist: 20, offRouteTime: 5, accuracyLimit: 15, cooldown: 5, arrivalDist: 12, // off-route 20 m / 5 s: Update 5
       speedKmh: 4.5,
       // Update 4 (walking only): detours keep planMargin clear of test areas and no-go areas (planning zones);
       // warnings by distance only (no heading); warning and inside alert each need 3 consecutive readings.
@@ -534,9 +534,11 @@
     parts.forEach((pts, pi) => {
       const cum = g.cumulative(pts), L = cum[cum.length - 1];
       const split = habitatSplit(pts, ctx);
-      const habEdges = g.polygonEdges(g.polysNear(ctx.habitat, ...bboxOf(pts, 200)));
-      const within200 = g.unionIntervals(split.H.concat(g.nearSegmentsIntervals(pts, habEdges, 200)));
-      const partRes = { index: pi, length: L, split, within200: g.totalLength(within200), stretchIds: [] };
+      // "within X m": 200 m in Al Dhafra (as route_habitat_check.py); the planning margin in Test area mode (Update 5)
+      const nearD = S.planMargin > 0 ? S.planMargin : 200;
+      const habEdges = g.polygonEdges(g.polysNear(ctx.habitat, ...bboxOf(pts, nearD)));
+      const withinNear = g.unionIntervals(split.H.concat(g.nearSegmentsIntervals(pts, habEdges, nearD)));
+      const partRes = { index: pi, length: L, split, withinNear: g.totalLength(withinNear), nearDist: nearD, stretchIds: [] };
       // the route starts or ends inside habitat: no detour can avoid crossing it (check 5b)
       const near0 = g.polysNear(ctx.habitat, pts[0][0], pts[0][1], pts[0][0], pts[0][1]);
       const nearN = g.polysNear(ctx.habitat, pts[pts.length - 1][0], pts[pts.length - 1][1], pts[pts.length - 1][0], pts[pts.length - 1][1]);

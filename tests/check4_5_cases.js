@@ -26,7 +26,7 @@ function run(file, habitat, extra) {
   const out = {
     file: path.basename(file), format: parsed.format, parts: parts.length,
     length_km: +(m.length / 1000).toFixed(1), inside_km: km(m.total),
-    within_200m_km: +(res.parts.reduce((a, p) => a + p.within200, 0) / 1000).toFixed(1),
+    within_200m_km: +(res.parts.reduce((a, p) => a + p.withinNear, 0) / 1000).toFixed(1),
     green_checked: m.total === 0, patches: m.patches,
     ends_inside_habitat: res.parts.some((p) => p.endsInside || p.startsInside),
     stretches: res.stretches.map((s) => ({ status: s.status, reason: s.reason, before_m: Math.round(s.insideBefore),

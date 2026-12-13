@@ -9,7 +9,7 @@
   const EAD_CREDIT = 'Critical Habitat data: Environment Agency – Abu Dhabi (EAD), Abu Dhabi Baseline Habitat Mapping project, via Abu Dhabi Spatial Data Infrastructure (layer 147). Based on 2011–2013 imagery.';
   const FIXED = {
     dhafra: { cell: 25, habitatCost: 30, corridor: 1000, maxExtra: 2000, mergeGap: 500, margin: 150, warnDist: 500, offRouteDist: 75, offRouteTime: 10, accuracyLimit: 30, cooldown: 15, arrivalDist: 50 },
-    walking: { cell: 2, habitatCost: 30, corridor: 60, maxExtra: 150, mergeGap: 30, margin: 10, warnDist: 15, offRouteDist: 10, offRouteTime: 3, accuracyLimit: 15, cooldown: 5, arrivalDist: 12, planMargin: 25, confirm: 3 },
+    walking: { cell: 2, habitatCost: 30, corridor: 60, maxExtra: 150, mergeGap: 30, margin: 10, warnDist: 15, offRouteDist: 20, offRouteTime: 5, accuracyLimit: 15, cooldown: 5, arrivalDist: 12, planMargin: 25, confirm: 3 },
   };
   const DEMO_BOX = [[23.33, 54.49], [23.43, 54.54]]; // S03-S10 of the Asab to Hameem route (Update 3)
   const SPARSE_M = 50; // [ASSUMPTION] see DECISIONS.md
@@ -156,10 +156,15 @@
   const Legend = L.Control.extend({
     options: { position: 'bottomleft' },
     onAdd() {
-      const d = L.DomUtil.create('div', 'legend leaflet-control' + (window.innerWidth < 600 ? ' collapsed' : ''));
+      // Collapsed on screens narrower than 600 px (it would hide about half a phone's map), open on wider screens.
+      // Re-applied when the width crosses 600 px (rotation, resized window); a tap toggles it in between.
+      const narrow = window.matchMedia('(max-width: 599.98px)');
+      const d = L.DomUtil.create('div', 'legend leaflet-control' + (narrow.matches ? ' collapsed' : ''));
       d.innerHTML = legendHtml(S.mode);
       L.DomEvent.disableClickPropagation(d);
       d.addEventListener('click', () => d.classList.toggle('collapsed'));
+      const apply = () => d.classList.toggle('collapsed', narrow.matches);
+      if (narrow.addEventListener) narrow.addEventListener('change', apply); else narrow.addListener(apply);
       this._div = d;
       return d;
     },
@@ -222,6 +227,8 @@
   // ------------------------------------------------------------------ mode
   async function setMode(mode, initial) {
     if (S.live) { alert('Stop the trip before switching mode.'); return; }
+    // Update 5: a route belongs to one mode; switching mode clears it (after asking), with its detours, results and live display
+    if (!initial && S.route && !confirm('Switching mode clears the current route. Continue?')) return;
     S.mode = mode;
     persist();
     document.body.classList.toggle('mode-dhafra', mode === 'dhafra');
@@ -235,9 +242,18 @@
     legend.refresh();
     fillSettings();
     renderLayers();
-    clearAnalysis();
+    if (!initial) clearRoute(); else clearAnalysis();
     await pushLayers();
-    if (!initial && S.route) runCheck();
+  }
+  function clearRoute() {
+    checkSeq++; // ignore a check still running for the old route
+    S.route = null;
+    $('routeInfo').textContent = '';
+    $('routeFile').value = '';
+    $('checkBtn').disabled = true;
+    showRouteError('');
+    liveLayer.clearLayers();
+    clearAnalysis();
   }
   async function pushLayers() {
     const L_ = S.layers[S.mode];
@@ -572,13 +588,15 @@
       h += `<div class="ok-box">✓ Checked: no ${test ? 'test area' : 'habitat'} crossed</div>`;
     } else if (t.total === 0) {
       h += `<div class="headline bad">Route enters a no-go area</div><div class="small">No ${test ? 'test area' : 'habitat'} crossed.</div>`;
+    } else if (!t.tracksLoaded) {
+      h += `<div class="headline bad">${km(t.total)} inside ${habName()}</div>`;
+      h += '<div class="muted small">Existing tracks: none loaded, so the on/off-track split is not available.</div>';
     } else {
       h += `<div class="headline bad">${approx}${km(t.off)} of ${habName()} crossed off existing tracks</div>`;
       h += '<div class="split3">' +
         `<div><span class="lbl">Total inside</span><b>${km(t.total)}</b><span class="lbl">${pct}% of route</span></div>` +
-        `<div><span class="lbl">On existing tracks</span><b>${t.tracksLoaded ? approx : ''}${km(t.on)}</b><span class="lbl">${!t.tracksLoaded ? 'no tracks loaded' : sparse ? 'unreliable' : 'low added impact'}</span></div>` +
-        `<div class="head"><span class="lbl">Off tracks</span><b>${approx}${km(t.off)}</b><span class="lbl">${sparse && t.tracksLoaded ? 'unreliable' : 'headline'}</span></div></div>`;
-      if (!t.tracksLoaded) h += '<div class="muted small">No existing tracks loaded, so all crossings count as off-track.</div>';
+        `<div><span class="lbl">On existing tracks</span><b>${approx}${km(t.on)}</b><span class="lbl">${sparse ? 'unreliable' : 'low added impact'}</span></div>` +
+        `<div class="head"><span class="lbl">Off tracks</span><b>${approx}${km(t.off)}</b><span class="lbl">${sparse ? 'unreliable' : 'headline'}</span></div></div>`;
     }
     if (sparse) h += `<div class="warn-box">Sparse GPS track: one point every ~${Math.round(sp.median)} m. Crossing figures are approximate, and the on-track/off-track split is unreliable.</div>`;
     if (t.outsideCoverage > 1) h += `<div class="warn-box">${len(t.outsideCoverage)} of this route is outside the area Athar has habitat data for (the Asab demo area). Habitat there is <b>not checked</b>.</div>`;
@@ -589,7 +607,7 @@
       `<div>Route length</div><div>${len(t.length)}</div>` +
       `<div>Inside ${habName()}</div><div>${km(t.total)} (${pct}%)</div>` +
       `<div>${test ? 'Test areas' : 'Habitat patches'} crossed</div><div>${t.patches}</div>` +
-      `<div>Within 200 m of ${test ? 'test areas' : 'habitat'}</div><div>${len(t.within200)}</div>` +
+      `<div>Within ${t.nearDist} m of ${test ? 'test areas' : 'habitat'}</div><div>${len(t.withinNear)}</div>` +
       (S.route.parts.length > 1 ? `<div>Route parts (gaps not counted)</div><div>${S.route.parts.length}</div>` : '') +
       `<div>GPS point spacing (median / 90%)</div><div>${Math.round(sp.median)} m / ${Math.round(sp.p90)} m</div></div>`;
     const sug = a.stretches.filter((s) => s.status === 'suggested').length;
@@ -621,7 +639,7 @@
     detourLayer.clearLayers();
     if (!a) return;
     $('detourEmpty').hidden = true;
-    if (!a.stretches.length) { $('detourSummary').innerHTML = `<div class="ok-box">✓ No ${habName()} crossed off existing tracks: no detours needed.</div>`; return; }
+    if (!a.stretches.length) { $('detourSummary').innerHTML = `<div class="ok-box">✓ No ${habName()} crossed${a.totals.tracksLoaded ? ' off existing tracks' : ''}: no detours needed.</div>`; return; }
     const sug = a.stretches.filter((s) => s.status === 'suggested');
     const acc = sug.filter((s) => S.decisions[s.id] === 'accepted').length, rej = sug.filter((s) => S.decisions[s.id] === 'rejected').length;
     let sh = `<div class="small">${sug.length} detour(s) suggested · <b>${acc} accepted</b> · ${rej} rejected · ${sug.length - acc - rej} not reviewed yet</div>`;
@@ -629,7 +647,7 @@
       const b = a.totals, r = S.revised.after, extra = r.length - b.length;
       sh += `<div class="figs"><div>Revised route length</div><div>${len(r.length)} (${signed(extra)})</div>` +
         `<div>Inside ${habName()} after</div><div>${km(r.total)}</div>` +
-        `<div>Off existing tracks after</div><div>${km(r.off)}</div></div><div class="small">${costLine(extra)}</div>`;
+        (b.tracksLoaded ? `<div>Off existing tracks after</div><div>${km(r.off)}</div>` : '') + `</div><div class="small">${costLine(extra)}</div>`;
     }
     sh += `<div class="muted small">Why some crossings remain: with ${S.mode === 'walking' ? 'test areas' : 'habitat'} costing 30× open ground, a detour more than about 30 times longer than the stretch it avoids is not worth it, and every detour is capped at the maximum extra distance (${FIXED[S.mode].maxExtra} m). This is deliberate.</div>`;
     $('detourSummary').innerHTML = sh;
@@ -676,7 +694,7 @@
     S.revised.accepted = accepted;
     if (S.mode === 'dhafra') renderCheck();
     const r = S.revised.after;
-    $('exportSummary').innerHTML = `${esc(S.route.name)}: <b>${accepted.length}</b> accepted detour(s). Revised route ${len(r.length)}, ${km(r.total)} inside ${habName()} (${km(r.off)} off existing tracks).`;
+    $('exportSummary').innerHTML = `${esc(S.route.name)}: <b>${accepted.length}</b> accepted detour(s). Revised route ${len(r.length)}, ${km(r.total)} inside ${habName()}${S.analysis.totals.tracksLoaded ? ` (${km(r.off)} off existing tracks)` : ''}.`;
     $('exportBtn').disabled = !$('responsibility').checked;
   }
 
