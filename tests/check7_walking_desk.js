@@ -13,6 +13,12 @@ const S = Object.assign({}, Athar.engine.SETTINGS.walking);
 if (opt('--margin') !== undefined) S.planMargin = opt('--margin');
 if (opt('--inside-confirm') !== undefined) S.insideConfirm = opt('--inside-confirm');
 if (opt('--warn-confirm') !== undefined) S.warnConfirm = opt('--warn-confirm');
+if (opt('--plan-zone') !== undefined) S.planZone = !!opt('--plan-zone');
+if (opt('--warn-dist') !== undefined) S.warnDist = opt('--warn-dist');
+if (opt('--warn-heading') !== undefined) S.warnByHeading = !!opt('--warn-heading');
+if (opt('--arrival') !== undefined) S.arrivalDist = opt('--arrival');
+if (opt('--start-margin') !== undefined) S.margin = opt('--start-margin');
+if (opt('--merge-gap') !== undefined) S.mergeGap = opt('--merge-gap');
 const layers = readJSON(path.join(REPO, 'data', 'test_areas', 'example_test_areas.geojson'));
 const byLayer = (l) => layers.features.filter((f) => f.properties.layer === l);
 const ctx = {
@@ -67,13 +73,14 @@ const report = {
     revised_enters_nogo: Athar.geo.lineEntersPolys(revised[0], ctx.nogo),
     revised_closest_to_area_m: (() => { const p = revised[0], c = Athar.geo.cumulative(p); let m = Infinity; for (let d = 0; d <= c[c.length - 1]; d += 0.25) { const q = Athar.geo.pointAt(p, c, d); for (const set of [ctx.habitat, ctx.nogo]) { const r = Athar.geo.distanceToPolys(q[0], q[1], set, 100); m = Math.min(m, r.inside !== null ? 0 : r.dist); } } return +m.toFixed(1); })(),
   },
-  settings_tried: { planMargin: S.planMargin || 0, insideConfirm: S.insideConfirm || 1, warnConfirm: S.warnConfirm || 1 },
+  settings_tried: { planMargin: S.planMargin || 0, planZone: !!S.planZone, warnDist: S.warnDist, warnByHeading: S.warnByHeading !== false,
+    insideConfirm: S.insideConfirm || 1, warnConfirm: S.warnConfirm || 1, arrivalDist: S.arrivalDist, margin: S.margin, mergeGap: S.mergeGap },
   follow_route: {},
   head_into_area: {},
 };
 for (const [kind, wobble] of [['correlated', 0], ['independent', 0], ['correlated', 1.5]]) {
   const key = `${kind}${wobble ? `+walker_wobble_${wobble}m` : ''}`;
-  let off = 0, warn = 0, inside = 0, runsWithOff = 0, runsWithInside = 0;
+  let off = 0, warn = 0, inside = 0, runsWithOff = 0, runsWithInside = 0, arrived = 0, runsWithWarn = 0;
   for (let k = 0; k < RUNS; k++) {
     const { events } = simulate(follow, kind, 1000 + k, wobble);
     const o = events.filter((e) => e.type === 'offroute').length;
@@ -81,8 +88,10 @@ for (const [kind, wobble] of [['correlated', 0], ['independent', 0], ['correlate
     warn += events.filter((e) => e.type === 'warn').length;
     const ins = events.filter((e) => e.type === 'inside').length;
     inside += ins; if (ins) runsWithInside++;
+    if (events.some((e) => e.type === 'warn')) runsWithWarn++;
+    if (events.some((e) => e.type === 'arrived')) arrived++;
   }
-  report.follow_route[key] = { runs: RUNS, offroute_alerts: off, runs_with_offroute: runsWithOff, warnings: warn, inside_alerts: inside, runs_with_inside_alert: runsWithInside };
+  report.follow_route[key] = { runs: RUNS, offroute_alerts: off, runs_with_offroute: runsWithOff, warnings: warn, warnings_per_walk: +(warn / RUNS).toFixed(2), runs_with_warning: runsWithWarn, inside_alerts: inside, runs_with_inside_alert: runsWithInside, runs_arrived: arrived };
 }
 
 // Around halfway (at the point of the middle third farthest from any area), walk straight toward the nearest
@@ -119,6 +128,7 @@ for (const kind of ['correlated', 'independent']) {
     runs_with_warning_before_entering: rows.filter((r) => r.warn_s_before_entering > 0).length,
     median_warning_s_before_entering: warned.length ? warned.map((r) => r.warn_s_before_entering).sort((a, b) => a - b)[Math.floor(warned.length / 2)] : null,
     runs_with_offroute_alert: rows.filter((r) => r.offroute_s_after_turn !== null).length,
+    runs_with_inside_alert: rows.filter((r) => r.inside_alert).length,
     runs_with_inside_alert_and_way_out: rows.filter((r) => r.inside_alert && r.way_out).length,
     example: rows[0],
   };

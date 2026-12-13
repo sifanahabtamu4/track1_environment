@@ -25,8 +25,11 @@
     },
     walking: {
       cell: 2, habitatCost: 30, corridor: 60, maxExtra: 150, mergeGap: 30, margin: 10, trackHalfWidth: 2,
-      warnDist: 25, offRouteDist: 10, offRouteTime: 3, accuracyLimit: 15, cooldown: 5, arrivalDist: 5,
+      warnDist: 15, offRouteDist: 10, offRouteTime: 3, accuracyLimit: 15, cooldown: 5, arrivalDist: 12,
       speedKmh: 4.5,
+      // Update 4 (walking only): detours keep planMargin clear of test areas and no-go areas (planning zones);
+      // warnings by distance only (no heading); warning and inside alert each need 3 consecutive readings.
+      planMargin: 25, planZone: true, warnByHeading: false, warnConfirm: 3, insideConfirm: 3,
     },
   };
 
@@ -418,8 +421,8 @@
       rasterPolys(ng, xs, ys, ngPolys);
       rasterNearSegments(ng, xs, ys, g.polygonEdges(ngPolys), cell * Math.SQRT1_2);
     }
-    // optional planning margin (off by default): open cells within planMargin of a habitat or no-go edge cost like habitat,
-    // so detours keep clear of area edges by more than phone GPS error. Measurements still use the real areas.
+    // planning margin (Test area mode only, Update 4): open cells within planMargin of a habitat or no-go edge cost like
+    // habitat, so detours keep clear of area edges by more than phone GPS error. Measurements still use the real areas.
     let mg = null;
     if (S.planMargin > 0) {
       mg = new Uint8Array(n);
@@ -431,7 +434,7 @@
       if ((hab[i] || (mg && mg[i])) && !trk[i]) cost[i] = S.habitatCost;
       if (!cor[i] || ng[i]) cost[i] = Infinity;
     }
-    return { x0: bx0, y0: by0, xs, ys, rows, cols, cost, hab, trk, ng };
+    return { x0: bx0, y0: by0, xs, ys, rows, cols, cost, hab, trk, ng, cor };
   }
   function cellOf(grid, p, cell) {
     return [pyFloorDiv(p[1] - grid.y0, cell), pyFloorDiv(p[0] - grid.x0, cell)];
@@ -502,6 +505,32 @@
     const g = G(), S = ctx.settings;
     const out = { parts: [], stretches: [], totals: null };
     let sid = 0;
+    // Planning zones (walking mode, Update 4): with planZone on, the detour engine treats every test area and no-go
+    // area as grown by planMargin, so stretches, sections and the keep/reject test all use the grown areas and
+    // detours keep that far away. Reported figures (insideBefore/After, totals) still use the real areas.
+    const zoned = S.planMargin > 0 && !!S.planZone;
+    const zoneOf = (p, set) => {
+      if (!set || !set.polys.length) return [];
+      const ins = g.insideIntervals(p, set).intervals;
+      const edges = g.polygonEdges(g.polysNear(set, ...bboxOf(p, S.planMargin)));
+      return g.unionIntervals(ins.concat(edges.length ? g.nearSegmentsIntervals(p, edges, S.planMargin) : []));
+    };
+    const trackIv = (p) => (ctx.trackSegs && ctx.trackSegs.length ? g.nearSegmentsIntervals(p, ctx.trackSegs, S.trackHalfWidth) : []);
+    const planLen = (p) => g.totalLength(g.unionIntervals(g.subtractIntervals(zoneOf(p, ctx.habitat), trackIv(p)).concat(zoneOf(p, ctx.nogo))));
+    const clearance = (p) => {
+      // closest approach of a line to any test area or no-go area (sampled every cell), capped at 3 x planMargin
+      const cum = g.cumulative(p), L = cum[cum.length - 1], cap = 3 * S.planMargin;
+      let m = cap;
+      for (let d = 0; d <= L + 1e-9; d += S.cell) {
+        const q = g.pointAt(p, cum, Math.min(d, L));
+        for (const set of [ctx.habitat, ctx.nogo]) {
+          if (!set || !set.polys.length) continue;
+          const r = g.distanceToPolys(q[0], q[1], set, cap);
+          m = Math.min(m, r.inside !== null ? 0 : r.dist);
+        }
+      }
+      return m;
+    };
     parts.forEach((pts, pi) => {
       const cum = g.cumulative(pts), L = cum[cum.length - 1];
       const split = habitatSplit(pts, ctx);
@@ -518,7 +547,9 @@
       // a route that enters a no-go area also gets a detour around it (stretches = off-track habitat + no-go)
       const NG = ctx.nogo && ctx.nogo.polys.length ? g.insideIntervals(pts, ctx.nogo).intervals : [];
       partRes.nogo = NG;
-      const candidates = NG.length ? g.unionIntervals(split.off.concat(NG)) : split.off;
+      const candidates = zoned
+        ? g.unionIntervals(g.subtractIntervals(zoneOf(pts, ctx.habitat), split.C).concat(zoneOf(pts, ctx.nogo)))
+        : NG.length ? g.unionIntervals(split.off.concat(NG)) : split.off;
       for (const [s, e] of stretchesOf(candidates, split.on, S.mergeGap)) {
         let a = Math.max(0.0, s - S.margin), b = Math.min(L, e + S.margin);
         // section 5.3 rule (c): never start or end a detour on an on-track stretch
@@ -535,14 +566,18 @@
           section, sectionLength: g.lineLength(section), insideBefore: before, insideBeforeTotal: secSplit.total,
           nogoBefore, status: 'none', reason: null,
         };
+        if (zoned) { st.planBefore = planLen(section); st.clearanceBefore = clearance(section); }
         const d = detourForSection(section, ctx);
         if (d.ok) {
           const ds = habitatSplit(d.line, ctx);
           const after = ds.offLen, extra = g.lineLength(d.line) - st.sectionLength;
           st.detour = d.line; st.detourLength = g.lineLength(d.line); st.insideAfter = after; st.insideAfterTotal = ds.total;
           st.extra = extra; st.usedRaw = d.usedRaw; st.grid = d.grid;
-          // keep it if it reduces (off-track) habitat, or takes the route out of a no-go area; never over max extra
-          if ((after < before || nogoBefore > 0) && extra <= S.maxExtra) st.status = 'suggested';
+          // keep it if it reduces (off-track) habitat, or takes the route out of a no-go area; never over max extra.
+          // With planning zones, "reduces" is measured on the grown areas (length within planMargin of an area).
+          let reduces = after < before;
+          if (zoned) { st.planAfter = planLen(d.line); st.clearanceAfter = clearance(d.line); reduces = st.planAfter < st.planBefore; }
+          if ((reduces || nogoBefore > 0) && extra <= S.maxExtra) st.status = 'suggested';
           else st.reason = extra > S.maxExtra ? 'longer than the maximum extra distance' : 'does not reduce habitat';
         } else {
           st.reason = d.reason === 'nogo' || d.reason === 'nogo-endpoint' ? 'would enter a no-go area' : 'no path within the corridor';

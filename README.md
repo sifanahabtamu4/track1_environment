@@ -29,7 +29,7 @@ That GPS file has only one point every ~158 m (median), so the app shows a **spa
 4. **Export**: tick the responsibility notice, then download the revised route (accepted detours only).
 5. **Live**: press **Start trip** (this also enables sound). In Al Dhafra mode the passenger operates the phone. **Replay** plays a GPX through live mode without driving.
 
-**Test area mode:** draw test areas and a no-go area (or press "Load example test areas"), save them as GeoJSON so every tester gets the same areas, and walk the revised route in live mode.
+**Test area mode:** draw test areas and a no-go area (or press "Load example test areas"), save them as GeoJSON so every tester gets the same areas, and walk the revised route in live mode. Phone GPS is only accurate to about 5–10 m, so in this mode detours keep 25 m clear of test areas and no-go areas, the warning comes within 15 m of an area (by distance, not heading), alerts need 3 GPS readings in a row, and a trip finishes within 12 m of the end. Test areas should be 20–30 m across, on a walk of about 400–500 m. Areas must be at least about 60 m apart if the route should pass between them; closer areas merge into one zone that the route goes around.
 
 ## Run it locally
 
@@ -39,7 +39,18 @@ It is a static site with no build step and no server code. Serve the folder with
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. Phone GPS only works over HTTPS, so use the GitHub Pages link on phones. Leaflet, proj4js and Turf.js load from jsdelivr, with integrity hashes.
+Then open http://localhost:8000. Phone GPS only works over HTTPS, so use the GitHub Pages link on phones. Leaflet, esri-leaflet, esri-leaflet-vector, proj4js and Turf.js load from jsdelivr, with integrity hashes. Satellite imagery only loads on the GitHub Pages address (see below); locally the app shows the street map.
+
+### Satellite imagery and the public API key
+
+Satellite imagery comes from the **Esri Basemap Styles service** (imagery style) through esri-leaflet, using the API key in [app/config.js](app/config.js). Esri's terms require Esri content to be used with an API key, so the app does not use Esri's keyless tile address.
+
+The key is visible to anyone, as every key in a web page is. That is acceptable because it is a **client key** on a free ArcGIS Location Platform account:
+- it has **only the basemap privilege**;
+- it only works for pages served from **https://sifanahabtamu4.github.io/** (requests from any other address are refused; checked 14 Dec 2026);
+- **pay-as-you-go is disabled**, so it cannot run up a bill.
+
+If the key stops working (for example, the free tier runs out, or the key is revoked), the app switches automatically to the OpenStreetMap street map and shows "Satellite imagery unavailable; showing street map". Everything else keeps working.
 
 The route engine runs in a Web Worker, in UTM zone 40N (EPSG:32640) like the Python scripts. The engine tests and checks are in [tests/](tests/README.md). The Python analysis is in [analysis/](analysis/README.md).
 
@@ -47,18 +58,19 @@ The route engine runs in a Web Worker, in UTM zone 40N (EPSG:32640) like the Pyt
 
 - **Critical Habitat data:** Environment Agency – Abu Dhabi (EAD), Abu Dhabi Baseline Habitat Mapping project, via Abu Dhabi Spatial Data Infrastructure (layer 147). Based on 2011–2013 imagery.
   `data/asab_habitat.geojson` is EAD layer 147 cut to the Asab demo area, not simplified ([analysis/prepare_asab_habitat.py](analysis/prepare_asab_habitat.py)).
-- **Satellite imagery:** Esri World Imagery. Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Powered by Esri.
-- **Map tiles (alternative layer):** © OpenStreetMap contributors.
-- **Libraries:** Leaflet, proj4js, Turf.js.
+- **Satellite imagery:** Esri, through the Basemap Styles service (imagery style). The map shows Esri's attribution as esri-leaflet adds it ("Powered by Esri" and the imagery sources).
+- **Street map (alternative and fallback layer):** © OpenStreetMap contributors.
+- **Libraries:** Leaflet, esri-leaflet, esri-leaflet-vector (includes MapLibre GL JS), proj4js, Turf.js.
 
 ## Limitations
 
 - The habitat map is based on **2011–2013 imagery**. The spot-check of the Asab crossings on January 2025 imagery found shrubs present at 11 of 15 points, sparse at 3 and unclear at 1; other areas have not been checked.
 - Habitat edges are **not accurate to the metre**. The data must be used appropriately for the scale of mapping.
+- The detour engine assigns habitat to grid cells by cell centre, so a detour can clip habitat edges by up to about one cell (25 m in Al Dhafra), and gaps narrower than 2 cells are not always closed. Reported km figures are still measured against the exact habitat shapes.
 - **Detours are not checked for terrain, slope, fences or access.** Every detour is a suggestion on untested ground, and the leader must confirm it before export.
 - A GPS track **cannot show whether a vehicle followed an existing track**. Sparse GPS files make the on-track/off-track split unreliable.
 - The 15 m existing-track corridor, the 40 km/h average speed and the 20 L/100 km fuel use are assumptions (see [DECISIONS.md](DECISIONS.md)).
-- Phone GPS error is about 5–10 m. In Test area mode, alerts near the edge of a test area can fire while the walker is correctly following a detour that passes close to it.
+- Phone GPS error is about 5–10 m. Test area mode allows for it (25 m planning margin, 15 m distance-only warning, 3 readings per alert). In the desk test, a walker heading straight into an area was warned before entering in 20 of 20 runs with each GPS error model (median 8–9 s before), and a walker following the revised route got no false inside alerts and 1 false warning in 40 runs. Real phones have not been tested yet.
 - The app's live-trip numbers are for display. The official figure comes from running `analysis/route_habitat_check.py` on the exported GPX.
 
 ## Repository layout

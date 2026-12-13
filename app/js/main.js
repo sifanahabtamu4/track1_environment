@@ -9,7 +9,7 @@
   const EAD_CREDIT = 'Critical Habitat data: Environment Agency – Abu Dhabi (EAD), Abu Dhabi Baseline Habitat Mapping project, via Abu Dhabi Spatial Data Infrastructure (layer 147). Based on 2011–2013 imagery.';
   const FIXED = {
     dhafra: { cell: 25, habitatCost: 30, corridor: 1000, maxExtra: 2000, mergeGap: 500, margin: 150, warnDist: 500, offRouteDist: 75, offRouteTime: 10, accuracyLimit: 30, cooldown: 15, arrivalDist: 50 },
-    walking: { cell: 2, habitatCost: 30, corridor: 60, maxExtra: 150, mergeGap: 30, margin: 10, warnDist: 25, offRouteDist: 10, offRouteTime: 3, accuracyLimit: 15, cooldown: 5, arrivalDist: 5 },
+    walking: { cell: 2, habitatCost: 30, corridor: 60, maxExtra: 150, mergeGap: 30, margin: 10, warnDist: 15, offRouteDist: 10, offRouteTime: 3, accuracyLimit: 15, cooldown: 5, arrivalDist: 12, planMargin: 25, confirm: 3 },
   };
   const DEMO_BOX = [[23.33, 54.49], [23.43, 54.54]]; // S03-S10 of the Asab to Hameem route (Update 3)
   const SPARSE_M = 50; // [ASSUMPTION] see DECISIONS.md
@@ -79,17 +79,61 @@
   }
 
   // ------------------------------------------------------------------ map
-  const ESRI_ATTR = 'Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community · Powered by Esri';
-  const makeBase = () => ({
-    esri: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 21, maxNativeZoom: 18, attribution: ESRI_ATTR }),
-    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19, attribution: '© OpenStreetMap contributors' }),
-  });
+  // Satellite imagery: Esri Basemap Styles service ("arcgis/imagery") through esri-leaflet-vector, with the API key
+  // from app/config.js (Update 4). esri-leaflet adds the Esri attribution itself. If the key is missing or a request
+  // fails (invalid key, wrong referrer, free tier used up), the app switches to OpenStreetMap and says so.
+  const CFG = window.ATHAR_CONFIG || {};
+  const ESRI_KEY = typeof CFG.esriApiKey === 'string' && CFG.esriApiKey.length > 20 && !/PASTE|YOUR[_ ]/i.test(CFG.esriApiKey) ? CFG.esriApiKey : null;
+  const IMAGERY_OFF_MSG = 'Satellite imagery unavailable; showing street map';
+  const imagery = { ok: !!(ESRI_KEY && window.L && L.esri && L.esri.Vector), why: null, notified: false };
+  const osmLayer = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19, attribution: '© OpenStreetMap contributors' });
+  function imageryLayer(onFail) {
+    const layer = L.esri.Vector.vectorBasemapLayer('arcgis/imagery', { token: ESRI_KEY });
+    let failed = false, timer = null;
+    const fail = (why) => { if (failed) return; failed = true; clearTimeout(timer); onFail(why); };
+    const hook = () => {
+      const gl = layer._maplibreGL && layer._maplibreGL.getMaplibreMap && layer._maplibreGL.getMaplibreMap();
+      if (!gl) return false;
+      // style or tile request failed (a missing tile, HTTP 404, is not a failure of the service)
+      gl.on('error', (e) => { const err = (e && e.error) || {}; if (err.status === 404) return; fail(err.status ? 'HTTP ' + err.status : err.message || 'error'); });
+      gl.on('load', () => clearTimeout(timer));
+      return true;
+    };
+    layer.on('add', () => {
+      timer = setTimeout(() => fail('no response'), 20000);
+      if (!hook()) { let n = 0; const t = setInterval(() => { if (hook() || ++n > 50) clearInterval(t); }, 200); }
+    });
+    return layer;
+  }
   const map = L.map('map', { zoomControl: true }).setView([23.30, 54.42], 10);
-  const base = makeBase();
-  base.esri.addTo(map);
-  L.control.layers({ 'Satellite (Esri World Imagery)': base.esri, 'Map (OpenStreetMap)': base.osm }, null, { position: 'topright' }).addTo(map);
+  const base = { osm: osmLayer(), imagery: null };
+  const layerControl = L.control.layers({ 'Street map (OpenStreetMap)': base.osm }, null, { position: 'topright' }).addTo(map);
+  function imageryOff(why) {
+    imagery.ok = false; imagery.why = why || imagery.why;
+    if (base.imagery) {
+      if (map.hasLayer(base.imagery)) map.removeLayer(base.imagery);
+      layerControl.removeLayer(base.imagery);
+      base.imagery = null;
+    }
+    if (!map.hasLayer(base.osm)) base.osm.addTo(map);
+    if (!imagery.notified) { imagery.notified = true; setTimeout(() => banner(IMAGERY_OFF_MSG, 'info', 6000), 0); }
+    if (why) console.warn('Satellite imagery off:', why);
+  }
+  if (imagery.ok) {
+    try {
+      base.imagery = imageryLayer(imageryOff);
+      layerControl.addBaseLayer(base.imagery, 'Satellite (Esri)');
+      base.imagery.addTo(map);
+    } catch (e) { imageryOff(e.message); }
+  } else {
+    imageryOff(ESRI_KEY ? 'imagery library not loaded' : 'no API key in app/config.js');
+  }
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-  const EAD_ATTR = 'Habitat: EAD via ADSDI layer 147 (2011–13 imagery)';
+  // EAD credit on its own line (bottom right, above the imagery/street-map attribution), so the imagery provider's
+  // attribution, which esri-leaflet truncates to one line, starts with its own "Powered by Esri".
+  const EAD_CREDIT_SHORT = 'Habitat: EAD via ADSDI layer 147 (2011–13 imagery)';
+  const EadCredit = L.Control.extend({ options: { position: 'bottomright' }, onAdd() { const d = L.DomUtil.create('div', 'ead-credit leaflet-control'); d.textContent = EAD_CREDIT_SHORT; d.title = EAD_CREDIT; return d; } });
+  const eadCredit = new EadCredit();
   L.control.scale({ metric: true, imperial: false, position: 'bottomright' }).addTo(map);
   const NorthArrow = L.Control.extend({ options: { position: 'topleft' }, onAdd() { const d = L.DomUtil.create('div', 'north leaflet-control'); d.innerHTML = '<span class="arrow">▲</span>N'; d.title = 'North is up'; return d; } });
   new NorthArrow().addTo(map);
@@ -183,8 +227,8 @@
     document.body.classList.toggle('mode-dhafra', mode === 'dhafra');
     document.body.classList.toggle('mode-walking', mode === 'walking');
     document.querySelectorAll('.mode-switch button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
-    if (mode === 'dhafra') { habitatLayer.addTo(map); map.attributionControl.addAttribution(EAD_ATTR); }
-    else { map.removeLayer(habitatLayer); map.attributionControl.removeAttribution(EAD_ATTR); }
+    if (mode === 'dhafra') { habitatLayer.addTo(map); eadCredit.addTo(map); }
+    else { map.removeLayer(habitatLayer); eadCredit.remove(); }
     $('modeNote').innerHTML = mode === 'dhafra'
       ? '<b>Al Dhafra mode.</b> EAD Critical Habitat (amber) for the Asab demo area: 54.25–54.60°E, 22.87–23.53°N. Routes outside it are not checked there.'
       : '<b>Test area mode.</b> Draw test protected areas and no-go areas, or load a saved file so every tester has the same areas. Test areas are <b>not real habitat</b>. Walking settings are used.';
@@ -207,7 +251,9 @@
     $('setSpeed').value = st.speed; $('setFuel').value = st.fuel; $('setPrice').value = st.price; $('setTrackWidth').value = st.trackWidth; $('setStart').value = st.start || ''; $('setFuelAvail').value = st.fuelAvail;
     const f = FIXED[S.mode];
     $('fixedSettings').innerHTML = `Fixed engine settings (${S.mode === 'walking' ? 'walking test' : 'Al Dhafra'}): cell ${f.cell} m, habitat cost ${f.habitatCost}×, corridor ${f.corridor} m, max extra ${f.maxExtra} m, merge gap ${f.mergeGap} m, margin ${f.margin} m. ` +
-      `Live: warning ${f.warnDist} m, off-route ${f.offRouteDist} m for ${f.offRouteTime} s, GPS accuracy limit ${f.accuracyLimit} m, cooldown ${f.cooldown} s, arrival ${f.arrivalDist} m.`;
+      (f.planMargin ? `Detours keep ${f.planMargin} m clear of test areas and no-go areas. ` : '') +
+      `Live: warning ${f.warnDist} m${f.planMargin ? ' (distance only)' : ' (when heading toward)'}, off-route ${f.offRouteDist} m for ${f.offRouteTime} s, GPS accuracy limit ${f.accuracyLimit} m, cooldown ${f.cooldown} s, arrival ${f.arrivalDist} m` +
+      (f.confirm ? `; warnings and inside alerts need ${f.confirm} readings in a row.` : '.');
   }
   ['setSpeed', 'setFuel', 'setPrice', 'setStart', 'setFuelAvail'].forEach((id) => $(id).addEventListener('change', () => {
     const st = S.settings[S.mode];
@@ -599,6 +645,7 @@
           (avoided >= 0 ? `<div>${S.mode === 'walking' ? 'Test area' : 'Habitat'} avoided: <b>${fmtM(avoided)}</b> (${fmtM(st.insideBefore)} → ${fmtM(st.insideAfter)})</div>`
             : `<div>Adds <b>${fmtM(-avoided)}</b> of ${habName()} (${fmtM(st.insideBefore)} → ${fmtM(st.insideAfter)})</div>`) +
           (st.nogoBefore > 0 ? `<div>Takes the route out of a no-go area (${fmtM(st.nogoBefore)} inside it now)</div>` : '') +
+          (st.clearanceAfter !== undefined ? `<div>Closest approach to a test area or no-go area: ${Math.round(st.clearanceBefore)} m → <b>${Math.round(st.clearanceAfter)} m</b></div>` : '') +
           `<div>Extra distance: <b>${signed(st.extra)}</b></div><div class="small">${costLine(st.extra)}</div>` +
           (st.insideAfter > 0.5 ? `<div class="small">Still crosses ${fmtM(st.insideAfter)}: no way round within the corridor there.</div>` : '') +
           '<span class="untested">Untested ground: check terrain</span>' +
@@ -639,9 +686,12 @@
     // set the view before adding anything, so no layer is added to a map that has no view yet
     const m = L.map(el, { zoomControl: false, attributionControl: true });
     m.fitBounds(bounds);
-    makeBase().esri.addTo(m);
+    if (imagery.ok) {
+      const lay = imageryLayer((why) => { if (m.hasLayer(lay)) { m.removeLayer(lay); osmLayer().addTo(m); } imageryOff(why); });
+      try { lay.addTo(m); } catch (e) { osmLayer().addTo(m); }
+    } else osmLayer().addTo(m);
     m.attributionControl.setPrefix(false);
-    if (S.mode === 'dhafra') m.attributionControl.addAttribution(EAD_ATTR);
+    if (S.mode === 'dhafra') new EadCredit().addTo(m);
     L.control.scale({ metric: true, imperial: false, position: 'bottomright' }).addTo(m);
     new NorthArrow({ position: 'topright' }).addTo(m);
     const r = L.svg(); m.addLayer(r);
@@ -847,19 +897,21 @@
       case 'warn': {
         live.warnings++; $('liveWarn').textContent = live.warnings;
         const what = ev.target === 'nogo' ? 'No-go area' : (S.mode === 'walking' ? 'Test area' : 'Critical Habitat');
-        alertUser('warn', `${what} ahead: ${Math.round(ev.dist)} m<small>Change direction now</small>`);
+        alertUser('warn', S.mode === 'walking' ? `${what} close: ${Math.round(ev.dist)} m<small>Move away from it now</small>` : `${what} ahead: ${Math.round(ev.dist)} m<small>Change direction now</small>`);
         break;
       }
       case 'inside': {
         const what = ev.target === 'nogo' ? 'a no-go area' : habNameOne();
         if ('wayOut' in ev) { live.reroutes++; $('liveReroute').textContent = live.reroutes; if (ev.wayOut) drawGuide([ev.wayOut, ev.backToRoute]); }
-        alertUser('urgent', `Inside ${what}!` + (ev.onTrack ? '<small>On an existing track: low added impact. Stay on the track.</small>' : '<small>Leave by the shortest way out (cyan line)' + (ev.backToRoute ? ', then back to the route' : '') + '</small>'));
+        alertUser('urgent', `Inside ${what}!` + (ev.onTrack ? '<small>On an existing track: low added impact. Stay on the track.</small>'
+          : ev.wayOut ? '<small>Leave by the shortest way out (cyan line)' + (ev.backToRoute ? ', then back to the route' : '') + '</small>'
+          : '<small>Leave it now, the way you came in</small>'));
         break;
       }
       case 'offroute':
         live.reroutes++; $('liveReroute').textContent = live.reroutes;
         drawGuide([ev.returnPath]);
-        alertUser('offroute', `Off route: ${Math.round(ev.dist)} m<small>Return to route: follow the cyan line</small>`);
+        alertUser('offroute', `Off route: ${Math.round(ev.dist)} m<small>${ev.returnPath ? 'Return to route: follow the cyan line' : 'Return to the route'}</small>`);
         break;
       case 'backOnRoute': banner('Back on route', 'info', 2500); S.live.guide.clearLayers(); break;
       case 'arrived': banner('Arrived: trip finished', 'info', 4000); stopTrip(); break;
@@ -978,11 +1030,12 @@
       '<p><b>Every detour is a suggestion on untested ground.</b> Terrain, slope, fences and access are not checked: review each one.</p>' +
       '<h3>Existing tracks</h3><p>Driving on an existing track adds little new damage, and a detour off it could create new tracks. Athar splits habitat km into on-track and off-track, suggests detours only for off-track stretches, and never starts or ends a detour on an on-track stretch.</p>' +
       '<h3>Live mode</h3><p>Press <b>Start trip</b> (this also enables sound). You get a sound, a screen flash and a banner (and vibration on Android) when heading toward habitat or a no-go area, when off the route, and when inside habitat. iPhones cannot vibrate from a web page. Keep the screen on; the passenger operates the phone.</p>' +
+      `<p>In <b>Test area mode</b>, detours keep ${w.planMargin} m clear of test areas, because phone GPS is only accurate to 5–10 m. The warning comes within ${w.warnDist} m of an area (by distance only; heading from phone GPS is unreliable at walking speed), and warnings and inside alerts need ${w.confirm} GPS readings in a row.</p>` +
       `<h3>Settings</h3><p class="small">Al Dhafra: cell ${f.cell} m, corridor ${f.corridor} m, max extra ${f.maxExtra} m, merge gap ${f.mergeGap} m, margin ${f.margin} m, warning ${f.warnDist} m, off-route ${f.offRouteDist} m for ${f.offRouteTime} s, accuracy limit ${f.accuracyLimit} m, cooldown ${f.cooldown} s, arrival ${f.arrivalDist} m.<br>` +
-      `Walking test: cell ${w.cell} m, corridor ${w.corridor} m, max extra ${w.maxExtra} m, merge gap ${w.mergeGap} m, margin ${w.margin} m, warning ${w.warnDist} m, off-route ${w.offRouteDist} m for ${w.offRouteTime} s, accuracy limit ${w.accuracyLimit} m, cooldown ${w.cooldown} s, arrival ${w.arrivalDist} m.</p>` +
+      `Walking test: cell ${w.cell} m, corridor ${w.corridor} m, max extra ${w.maxExtra} m, merge gap ${w.mergeGap} m, margin ${w.margin} m, warning ${w.warnDist} m, off-route ${w.offRouteDist} m for ${w.offRouteTime} s, accuracy limit ${w.accuracyLimit} m, cooldown ${w.cooldown} s, arrival ${w.arrivalDist} m, planning margin ${w.planMargin} m, ${w.confirm} readings in a row for alerts.</p>` +
       '<h3>Data and limits</h3><p class="small">' + esc(EAD_CREDIT) + ' Habitat edges are not accurate to the metre: the data must be used appropriately for the scale of mapping. ' +
       'A GPS track cannot show whether a vehicle followed an existing track. Sparse GPS files (points far apart) make crossing figures approximate.</p>' +
-      '<p class="small">Satellite imagery: Esri World Imagery. Map: © OpenStreetMap contributors. Built by Team TriplePoint for the Tatweer Hackathon (Track 1: Environment).</p>';
+      '<p class="small">Satellite imagery: Esri (Basemap Styles service), shown with Esri\'s own attribution; if it is unavailable the app shows the OpenStreetMap street map. Map: © OpenStreetMap contributors. Built by Team TriplePoint for the Tatweer Hackathon (Track 1: Environment).</p>';
     $('modal').hidden = false;
   });
 

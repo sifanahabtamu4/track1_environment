@@ -3,10 +3,11 @@
 **Team TriplePoint · Tatweer Hackathon Edition 2, Track 1: Environment**
 **Deadline: 15 December 2026, 23:59 UAE time. Aim to submit by 18:00.**
 
-**Updates (13 Dec 2026):**
+**Updates (13–14 Dec 2026):**
 - **Update 1:** section 0 rule 1 replaced (when to stop and ask; `DECISIONS.md`).
 - **Update 2:** existing tracks added as Milestone 3 core: section 5.3 (trip types moved to 5.4), check 3b, three items in section 13.
 - **Update 3:** spot-check version 2 facts (section 5.3), sparse GPS warning (section 6, item 2, and section 7.3), Asab headline wording (section 11), demo default view (section 6, item 1), check 3b(vi).
+- **Update 4:** answers to the build report: grid-cell limitation (section 5.1) and checks 5(a) and 5(c) reworded to the reference behaviour; walking-mode planning margin and warning logic (sections 5.2, 7.1, 7.2), Test A site rules (section 10); satellite imagery through the Esri Basemap Styles service with an API key and a street-map fallback (section 8, section 11); sunset and fuel-range extras accepted while off unless their inputs are entered (section 6). After the check 7 trade-off, the team chose a 25 m planning margin, a 15 m warning and 3 readings (14 Dec 2026).
 
 This file holds every decision the team has already made. Build exactly this. Where anything here conflicts with existing code, or something is unclear, **stop and ask**; don't guess.
 
@@ -142,19 +143,24 @@ BUILD_SPEC.md
 
    Otherwise report **"No safe detour found"** for that stretch and leave the route unchanged there.
 6. Smooth or simplify the path **only the way `detour_suggest.py` does.** If you add smoothing, the smoothed line must not enter more habitat or any no-go area.
+
+**Limitation (Update 4):** habitat is assigned to grid cells by cell centre, so a detour can clip habitat edges by up to about one cell (25 m in Al Dhafra), and gaps narrower than 2 cells are not always closed. This is how `detour_suggest.py` works, and check 2 depends on matching it. Reported km figures are still measured against the exact habitat shapes, so the numbers stay honest.
 7. Every detour is a **suggestion**. The leader accepts or rejects each one (section 6).
 
 ### 5.2 Settings
 | Setting | Al Dhafra | Walking test | Note |
 |---|---|---|---|
-| Cell size | 25 m | 2 m | Gaps narrower than about 2 cells are treated as closed |
+| Cell size | 25 m | 2 m | A cell is habitat when its centre is inside habitat: gaps narrower than 2 cells are not always closed (section 5.1, limitation) |
 | Habitat cost | 30 × open ground | 30 × open ground | Same logic in both modes |
 | Corridor (either side of the route) | 1 km | 60 m | |
 | Max extra distance per detour | 2 km | 150 m | |
 | Merge gap | 500 m | 30 m | |
 | Start/end margin | 150 m | 10 m | |
+| Planning margin (Update 4) | none | 25 m (team decision after check 7, 14 Dec 2026) | Walking only. The detour engine treats each test area and no-go area as grown by this margin ("planning zones"): stretches, grid costs and the keep/reject test use the grown areas, so detours keep this far away. Reported figures still use the real areas. |
 
 The walking values are the Al Dhafra values scaled down, then adjusted for phone GPS error (roughly 5–10 m [Unverified]). Check them in the desk test before the field test (section 9, check 7).
+
+**Principle (Update 4):** in walking mode, warning distance < planning margin − GPS error (about 8–10 m). Otherwise a walker correctly following a detour sets off warnings. With the chosen values: 15 m < 25 m − 10 m. The first values (20 m margin, 10 m warning) warned before entering in at most 17 of 20 desk-test approaches (section 9, check 7).
 
 **Why some habitat remains (explain this in the app's help text):** with a cost of 30, a detour more than about 30 times longer than the habitat it avoids is not worth it, and any detour is also capped at max extra. A few crossings therefore stay. This is deliberate.
 
@@ -231,6 +237,8 @@ If `data/asab_tracks.geojson` doesn't exist yet, build and test the feature with
 1. arriving-after-dark warning (sunset calculated from date and location; warn if the revised route probably finishes after sunset);
 2. fuel-range check (warn if the total distance exceeds the fuel available minus a 25% reserve).
 
+**Update 4:** both extras are built and accepted, as long as they stay off unless their inputs are entered (a planned start time for the sunset warning, the fuel available for the range check).
+
 **Not in Milestone 3:** wide search, must-visit points, slope check, convoy sharing and QR codes, briefing page, Arabic interface, plant guide, legal summary, offline maps, community features, UAE-wide layers.
 
 ---
@@ -241,7 +249,7 @@ If `data/asab_tracks.geojson` doesn't exist yet, build and test the feature with
 | Trigger | What happens |
 |---|---|
 | Trip start ("Start trip" button) | Unlock sound, start GPS, start recording |
-| Within **warning distance** of habitat or a no-go area, and heading toward it (direction from the last few GPS readings) | Sound + screen flash + large banner (+ vibration on Android). No reroute yet |
+| Within **warning distance** of habitat or a no-go area, and heading toward it (direction from the last few GPS readings). **Walking test mode (Update 4):** within the warning distance, by distance only (heading from 5–10 m GPS error is unreliable at walking speed) | Sound + screen flash + large banner (+ vibration on Android). No reroute yet |
 | Further than the **off-route distance** from the route for at least the **off-route time** | Alert + "Return to route": A* from the current position back to the route ahead, same costs, within the corridor |
 | Inside habitat | Urgent alert + **shortest way out** (A* to the nearest cell outside habitat), then back to the route |
 | GPS reading's reported accuracy worse than the **accuracy limit** | Show "Weak GPS"; ignore that reading for off-route decisions |
@@ -253,11 +261,12 @@ Free-roaming mode uses only the habitat warning and the inside-habitat rows.
 ### 7.2 Settings
 | Setting | Al Dhafra | Walking test |
 |---|---|---|
-| Warning distance | 500 m (Athar plan: early enough that no sudden turns are needed) | 25 m (about 18 s of walking) |
+| Warning distance | 500 m (Athar plan: early enough that no sudden turns are needed) | 15 m, distance only (Update 4; team decision after check 7, 14 Dec 2026) |
+| Readings in a row needed for a warning or an inside alert | 1 | 3 (Update 4; confirmed by the team after check 7, 14 Dec 2026) |
 | Off-route distance / time | 75 m for 10 s | 10 m for 3 s |
 | GPS accuracy limit | 30 m | 15 m |
 | Cooldown between reroutes | 15 s | 5 s |
-| Arrival distance | 50 m | 5 m |
+| Arrival distance | 50 m | 12 m, so trips auto-finish despite GPS error (Update 4) [ASSUMPTION] |
 
 ### 7.3 Trip summary
 Shows distance travelled, metres inside habitat or test areas, number of warnings, number of reroutes, and a GPX export. Shows the sparse GPS warning (section 6, item 2) when the recorded or replayed track's median point spacing is over 50 m (Update 3).
@@ -289,7 +298,11 @@ The app's own number is for display only. The **official figure** comes from run
 - Only EAD data is ever called "Critical Habitat".
 - Results state that a GPS track cannot show whether a vehicle followed an existing track.
 
-**Satellite imagery:** Esri World Imagery with its attribution. [Unverified] Check its terms of use before publishing. If they're unsuitable, fall back to OpenStreetMap tiles and say so.
+**Satellite imagery (Update 4):** esri-leaflet's terms require Esri content to be licensed with an API key or ArcGIS identity, and the World Imagery item is under the Esri Master License Agreement, so the published app must **not** use the keyless World_Imagery tile URL.
+- Use the **Esri Basemap Styles service** (imagery style) through esri-leaflet, with the API key read from `app/config.js`.
+- The key is an ArcGIS Location Platform key with only the basemap privilege, restricted to the referrer `https://sifanahabtamu4.github.io/*`, with pay-as-you-go disabled.
+- If the key is missing or a request fails, switch automatically to OpenStreetMap and show: "Satellite imagery unavailable; showing street map".
+- Esri attribution exactly as esri-leaflet adds it.
 
 **Never claim** that a habitat edge is accurate to the metre. The data must be "used appropriately for the scale of mapping".
 
@@ -320,12 +333,13 @@ Report each check's actual numbers.
 
    These can be made-up routes near Asab. Commit them under `tests/`; they aren't third-party data.
 5. **Made-up test cases:**
-   - a square area on a straight route → detour goes around it, 0 m inside;
+   - a square area on a straight route → the detour goes around it. Because cells are habitat by cell centre and the path is simplified as in `detour_suggest.py`, it can clip the corners by up to about one cell (Update 4; the reference gives 400 m → 26 m inside, extra 224 m);
    - a destination surrounded by habitat → shortest crossing plus a warning;
-   - a gap narrower than 2 cells → treated as closed;
+   - a gap between two habitat areas → closed only when no cell centre falls inside it. Gaps under about one cell may be closed or open depending on where the grid falls; wider gaps are open (Update 4; the reference closes 10 and 20 m gaps and opens 30, 40 and 60 m gaps);
    - no detour within the max extra → "No safe detour found".
 6. **Phones:** open the GitHub Pages link on **one iPhone and one Android**. Check GPS, sound, banner and recording on each. On Android also check vibration.
 7. **Walking settings, desk test:** replay a made-up walk with random GPS error of 5–10 m along a test route. Expect no false off-route alerts, and a warning when the walk heads into an area. If this fails, adjust the walking settings and report the change.
+   **Acceptance (Update 4):** 0 false inside alerts in 40 runs; on average 1 or fewer false warnings per correctly followed walk with drifting GPS error; a warning before entering an area in at least 19 of 20 deliberate approaches; the replay auto-finishes. If the settings can't meet this, report the trade-off with numbers and propose values.
 8. **The whole flow,** done once start to finish in Test area mode on a phone before Monday's testers arrive.
 
 ---
@@ -336,8 +350,8 @@ Report each check's actual numbers.
 
 **Location requirements:**
 - open sky, away from tall buildings;
-- each test area at least about 20–30 m across, with at least about 20 m between areas;
-- a walk of about 200–400 m;
+- each test area at least about 20–30 m across (Update 4). Areas must be at least about 60 m apart if the route should pass between them; closer areas merge into one zone that the route goes around. With the 25 m planning margin, areas 50 m apart give zones that just touch;
+- a walk of about 400–500 m (Update 4);
 - areas visible on satellite (lawns, sand);
 - no cars, and permission to be there.
 
@@ -367,6 +381,7 @@ Report each check's actual numbers.
 - **Before every push:** run `git status` and `git diff --stat`, show them, and wait for a yes.
 - **Turn on GitHub Pages:** Settings → Pages → Deploy from branch → `main` / root. Then check that the link loads over HTTPS.
 - The README must include: what Athar does, how to run it, the Pages link, data credits (EAD, imagery, Copernicus if slope is ever added), and the limitations (2011–2013 data; detours not checked for terrain).
+- **README note on the imagery key (Update 4):** why the key is public (a referrer-restricted client key with no billing) and what happens if the free tier runs out (imagery off, street-map fallback).
 - **Asab result wording in README and docs (Update 3):** "7.16 km inside habitat; about 0.2 km on a graded track, about 3.1 km in a stretch that partly follows one, about 3.7 km clearly off-track through shrubland."
 - `docs/habitat-spot-check.md` is copied from the tatweer folder (version 2, Update 3).
 
@@ -384,7 +399,7 @@ Report each check's actual numbers.
 
 ## 13. Still unverified (don't present any of these as fact)
 - That EAD layer 147 may be redistributed (the licence requires credit but doesn't explicitly grant redistribution).
-- Whether Esri World Imagery's terms allow this use.
+- ~~Whether Esri World Imagery's terms allow this use.~~ Settled by Update 4: imagery through the Basemap Styles service with an API key (section 8). Still unverified: whether the free tier is enough for the demo and testing.
 - Phone GPS accuracy at the test site.
 - The default off-road speed (40 km/h) and fuel consumption (20 L/100 km).
 - Screen Wake Lock support on the testers' phones.

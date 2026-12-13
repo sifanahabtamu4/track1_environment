@@ -60,6 +60,13 @@
       return false;
     }
 
+    /** Distance-only warning (walking mode, Update 4): within the warning distance of the set, not inside it. */
+    withinWarn(x, y, set) {
+      if (!set || !set.polys.length) return false;
+      const near = G().distanceToPolys(x, y, set, this.S.warnDist);
+      return near.inside === null && near.dist <= this.S.warnDist;
+    }
+
     nearestOnRoute(x, y) {
       let best = { dist: Infinity, part: 0, along: 0 };
       if (!this.route) return best;
@@ -85,6 +92,9 @@
       if (r < 0 || r >= grid.rows || c < 0 || c >= grid.cols) return null;
       const start = r * grid.cols + c;
       if (!(grid.cost[start] < Infinity)) grid.cost[start] = S.habitatCost; // allow leaving a blocked start cell
+      // Starting inside a no-go area: its cells may be crossed, at a very high cost, so the path leaves by the
+      // shortest way and then keeps out. Otherwise no-go cells stay blocked.
+      if (grid.ng[start]) for (let i = 0; i < grid.cost.length; i++) if (grid.ng[i] && grid.cor[i]) grid.cost[i] = S.habitatCost * 100;
       const goal = new Uint8Array(grid.rows * grid.cols);
       goalFn(grid, goal);
       goal[start] = 0;
@@ -134,7 +144,9 @@
           const onTrack = key === 'habitat' && this.ctx.trackSegs && this.ctx.trackSegs.length &&
             g.nearSegmentsIntervals([[f.x, f.y], [f.x + 0.01, f.y]], this.ctx.trackSegs, S.trackHalfWidth).length > 0;
           const e = { type: 'inside', target: key, onTrack };
-          if (f.t - this.lastReroute >= S.cooldown * 1000) {
+          // On entering, the way out is always computed (urgent; it outranks the reroute cooldown).
+          // Repeat alerts while still inside respect the cooldown.
+          if (!this.insideState[key] || f.t - this.lastReroute >= S.cooldown * 1000) {
             e.wayOut = this.wayOut(f.x, f.y);
             if (e.wayOut && this.route) {
               const exit = e.wayOut[e.wayOut.length - 1];
@@ -166,7 +178,9 @@
       if (!inHab && !inNogo) {
         for (const key of ['habitat', 'nogo']) {
           const set = key === 'habitat' ? this.ctx.habitat : this.ctx.nogo;
-          const towardNow = this.headingToward(f.x, f.y, set, h) && !following(set);
+          // Al Dhafra: within the warning distance AND heading toward it (unless correctly following a clear route).
+          // Walking (warnByHeading false): distance only, because heading from 5-10 m GPS error is unreliable on foot.
+          const towardNow = S.warnByHeading === false ? this.withinWarn(f.x, f.y, set) : this.headingToward(f.x, f.y, set, h) && !following(set);
           this.towardRun[key] = towardNow ? this.towardRun[key] + 1 : 0;
           const toward = this.towardRun[key] >= (S.warnConfirm || 1);
           if (toward && (!this.warnState[key] || f.t - this.lastWarn[key] >= this.warnRepeat)) {

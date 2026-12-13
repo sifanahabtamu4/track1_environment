@@ -16,7 +16,10 @@ const fc = (features, name) => ({ type: 'FeatureCollection', name, features });
 const poly = (rings, props) => ({ type: 'Feature', properties: props || {}, geometry: { type: 'Polygon', coordinates: rings } });
 const line = (coords, props) => ({ type: 'Feature', properties: props || {}, geometry: { type: 'LineString', coordinates: coords } });
 const gpx = (parts, name) => Athar.geo.toGPX(parts.map((pts) => pts.map(([x, y]) => { const p = ll(x, y); return { lon: p[0], lat: p[1] }; })), name, 'Made-up test route (not a real drive).');
-const write = (name, data) => fs.writeFileSync(path.join(OUT, name), typeof data === 'string' ? data : JSON.stringify(data, null, 1));
+// write a file only if its content changed (GPX metadata timestamps ignored), so re-running leaves unchanged fixtures alone
+const sameIgnoringTime = (a, b) => a.replace(/<time>[^<]*<\/time>/g, '') === b.replace(/<time>[^<]*<\/time>/g, '');
+const writeIfChanged = (file, text) => { if (fs.existsSync(file) && sameIgnoringTime(fs.readFileSync(file, 'utf8'), text)) return; fs.writeFileSync(file, text); };
+const write = (name, data) => writeIfChanged(path.join(OUT, name), typeof data === 'string' ? data : JSON.stringify(data, null, 1));
 
 // --- Existing tracks (check 3b): 1 km habitat square, track enters from the west and turns north in the middle,
 //     route runs 5 m north of the track and carries straight on east.
@@ -56,21 +59,22 @@ write('nogo_both_area.geojson', fc([poly(rect(-300, 150, 700, 1200), { layer: 'n
 console.log('wrote fixtures to', OUT);
 
 // --- Example test areas for Test area mode and the walking desk test (check 7), made-up open ground.
-//     Walk from START to END (300 m due east). Three test areas and one no-go area cross the straight line;
-//     areas are 25-30 m across with at least 20 m between them (BUILD_SPEC.md section 10).
+//     Walk from START to END (450 m due east). Three test areas and one no-go area cross the straight line;
+//     areas are 25-30 m across with 65 m between neighbours: at least about 60 m, so the 25 m planning zones
+//     stay 15 m apart and a route could pass between them (BUILD_SPEC.md section 10).
 const W0 = [3000, 3000]; // offset from the fixture origin, metres
 const wr = (cx, cy, w, h) => rect(W0[0] + cx - w / 2, W0[1] + cy - h / 2, W0[0] + cx + w / 2, W0[1] + cy + h / 2);
 const pt = (x, y, props) => ({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: ll(W0[0] + x, W0[1] + y) } });
 const example = fc([
-  poly(wr(70, 5, 30, 30), { layer: 'test_area', name: 'Test area A' }),
-  poly(wr(140, -5, 30, 30), { layer: 'test_area', name: 'Test area B' }),
-  poly(wr(210, 4, 25, 25), { layer: 'test_area', name: 'Test area C' }),
-  poly(wr(255, -12, 20, 34), { layer: 'nogo', name: 'No-go area' }),
+  poly(wr(100, 4, 30, 30), { layer: 'test_area', name: 'Test area A' }),
+  poly(wr(195, -4, 30, 30), { layer: 'test_area', name: 'Test area B' }),
+  poly(wr(287.5, 3, 25, 25), { layer: 'test_area', name: 'Test area C' }),
+  poly(wr(375, -10, 20, 34), { layer: 'nogo', name: 'No-go area' }),
   pt(0, 0, { layer: 'marker', name: 'Start' }),
-  pt(300, 0, { layer: 'marker', name: 'End' }),
+  pt(450, 0, { layer: 'marker', name: 'End' }),
 ], 'Athar example test areas (made up)');
 example.athar = { kind: 'athar-layers', mode: 'walking', note: 'Made-up example. Test areas are not real habitat.' };
 fs.mkdirSync(path.join(__dirname, '..', 'data', 'test_areas'), { recursive: true });
-fs.writeFileSync(path.join(__dirname, '..', 'data', 'test_areas', 'example_test_areas.geojson'), JSON.stringify(example, null, 1));
-write('walk_route_straight.gpx', gpx([[[W0[0], W0[1]], [W0[0] + 300, W0[1]]]], 'Straight walk from Start to End'));
+writeIfChanged(path.join(__dirname, '..', 'data', 'test_areas', 'example_test_areas.geojson'), JSON.stringify(example, null, 1));
+write('walk_route_straight.gpx', gpx([[[W0[0], W0[1]], [W0[0] + 450, W0[1]]]], 'Straight walk from Start to End'));
 console.log('wrote data/test_areas/example_test_areas.geojson');

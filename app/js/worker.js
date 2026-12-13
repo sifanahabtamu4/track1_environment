@@ -49,7 +49,7 @@ function serialiseAnalysis(res, partsUTM) {
     stretches: res.stretches.map((s) => ({
       id: s.id, part: s.part, start: s.start, end: s.end, status: s.status, reason: s.reason,
       insideBefore: s.insideBefore, insideAfter: s.insideAfter, insideBeforeTotal: s.insideBeforeTotal, insideAfterTotal: s.insideAfterTotal,
-      nogoBefore: s.nogoBefore, extra: s.extra, sectionLength: s.sectionLength, detourLength: s.detourLength,
+      nogoBefore: s.nogoBefore, planBefore: s.planBefore, planAfter: s.planAfter, clearanceBefore: s.clearanceBefore, clearanceAfter: s.clearanceAfter, extra: s.extra, sectionLength: s.sectionLength, detourLength: s.detourLength,
       sectionLL: ll(s.section), detourLL: s.detour ? ll(s.detour) : null, usedRaw: !!s.usedRaw,
     })),
   };
