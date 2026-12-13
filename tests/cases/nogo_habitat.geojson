@@ -1,0 +1,37 @@
+{
+ "type": "FeatureCollection",
+ "name": "no-go test habitat",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {},
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.300036,
+       23.0481953
+      ],
+      [
+       54.3039362,
+       23.0482619
+      ],
+      [
+       54.3038643,
+       23.0518713
+      ],
+      [
+       54.299964,
+       23.0518047
+      ],
+      [
+       54.300036,
+       23.0481953
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

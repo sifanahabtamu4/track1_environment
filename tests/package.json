@@ -1,0 +1,8 @@
+{
+  "name": "athar-tests",
+  "private": true,
+  "description": "Node checks for the Athar browser engine (BUILD_SPEC.md section 9). Run: npm install, then the scripts in tests/README.md.",
+  "dependencies": {
+    "proj4": "2.23.0"
+  }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar tests" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Practice 3: touches the habitat border</name><desc>Made-up practice route (not a real drive).</desc></metadata>
+  <trk><name>Practice 3: touches the habitat border</name>
+    <trkseg>
+      <trkpt lat="23.318521" lon="54.489893"></trkpt>
+      <trkpt lat="23.321463" lon="54.504500"></trkpt>
+      <trkpt lat="23.323936" lon="54.489791"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

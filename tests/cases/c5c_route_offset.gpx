@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Check 5c route 300 m from the gap</name><desc>Made-up test route (not a real drive).</desc><time>2026-12-13T18:54:55.983Z</time></metadata>
+  <trk><name>Check 5c route 300 m from the gap</name>
+    <trkseg>
+      <trkpt lat="23.036515" lon="54.303195"></trkpt>
+      <trkpt lat="23.063585" lon="54.302655"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

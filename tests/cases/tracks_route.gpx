@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Made-up route beside a track</name><desc>Made-up test route (not a real drive).</desc><time>2026-12-13T18:54:55.970Z</time></metadata>
+  <trk><name>Made-up route beside a track</name>
+    <trkseg>
+      <trkpt lat="23.054306" lon="54.285283"></trkpt>
+      <trkpt lat="23.054972" lon="54.324287"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

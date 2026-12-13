@@ -1,0 +1,39 @@
+{
+ "type": "FeatureCollection",
+ "name": "made-up habitat",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "made-up habitat square"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3,
+       23.05
+      ],
+      [
+       54.3097506,
+       23.0501663
+      ],
+      [
+       54.3095712,
+       23.0591897
+      ],
+      [
+       54.2998199,
+       23.0590233
+      ],
+      [
+       54.3,
+       23.05
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

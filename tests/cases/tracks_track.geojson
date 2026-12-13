@@ -1,0 +1,30 @@
+{
+ "type": "FeatureCollection",
+ "name": "made-up existing tracks",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "made-up existing track",
+    "layer": "track"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      54.2852837,
+      23.054261
+     ],
+     [
+      54.3047854,
+      23.0545949
+     ],
+     [
+      54.3045876,
+      23.0645206
+     ]
+    ]
+   }
+  }
+ ]
+}

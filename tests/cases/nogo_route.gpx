@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>No-go test route</name><desc>Made-up test route (not a real drive).</desc><time>2026-12-13T18:54:55.985Z</time></metadata>
+  <trk><name>No-go test route</name>
+    <trkseg>
+      <trkpt lat="23.049666" lon="54.280499"></trkpt>
+      <trkpt lat="23.050398" lon="54.323402"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -1,0 +1,175 @@
+{
+ "type": "FeatureCollection",
+ "name": "Athar example test areas (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area A"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3292556,
+       23.0774865
+      ],
+      [
+       54.3295482,
+       23.0774915
+      ],
+      [
+       54.3295428,
+       23.0777622
+      ],
+      [
+       54.3292503,
+       23.0777572
+      ],
+      [
+       54.3292556,
+       23.0774865
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area B"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3299401,
+       23.0774078
+      ],
+      [
+       54.3302327,
+       23.0774128
+      ],
+      [
+       54.3302273,
+       23.0776835
+      ],
+      [
+       54.3299347,
+       23.0776785
+      ],
+      [
+       54.3299401,
+       23.0774078
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area C"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3306451,
+       23.0775236
+      ],
+      [
+       54.3308889,
+       23.0775277
+      ],
+      [
+       54.3308845,
+       23.0777533
+      ],
+      [
+       54.3306407,
+       23.0777491
+      ],
+      [
+       54.3306451,
+       23.0775236
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "nogo",
+    "name": "No-go area"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.331112,
+       23.0773464
+      ],
+      [
+       54.3313071,
+       23.0773497
+      ],
+      [
+       54.331301,
+       23.0776565
+      ],
+      [
+       54.331106,
+       23.0776532
+      ],
+      [
+       54.331112,
+       23.0773464
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "marker",
+    "name": "Start"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.3287174,
+     23.0775677
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "marker",
+    "name": "End"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.3316433,
+     23.0776172
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up example. Test areas are not real habitat."
+ }
+}

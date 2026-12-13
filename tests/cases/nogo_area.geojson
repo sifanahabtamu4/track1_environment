@@ -1,0 +1,39 @@
+{
+ "type": "FeatureCollection",
+ "name": "no-go test area",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "nogo"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.2970478,
+       23.0513035
+      ],
+      [
+       54.3067985,
+       23.05147
+      ],
+      [
+       54.3066099,
+       23.0609445
+      ],
+      [
+       54.2968585,
+       23.0607779
+      ],
+      [
+       54.2970478,
+       23.0513035
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

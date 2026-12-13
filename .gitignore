@@ -1,0 +1,33 @@
+# Downloaded habitat data (about 160 MB) - see analysis/README.md for how to download it
+analysis/habitat/
+/habitat/
+
+# Third-party route files (GPS tracks belong to their authors). Never commit the Wikiloc GPX
+# or a revised route made from it (BUILD_SPEC.md sections 0 and 4).
+/routes/
+analysis/routes/
+*.gpx
+*.kml
+*.kmz
+
+# GeoJSON is excluded everywhere ...
+*.geojson
+# ... except the clipped, credited habitat file, the team-traced tracks and made-up test areas
+!data/asab_habitat.geojson
+!data/asab_tracks.geojson
+!data/test_areas/*.geojson
+
+# Made-up practice routes, test cases and test scripts are committed (BUILD_SPEC.md section 9, check 4)
+!tests/**
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Tooling (listed after !tests/** so they stay excluded)
+node_modules/
+tests/node_modules/
+__pycache__/
+*.pyc

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar tests" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Practice 2: clean</name><desc>Made-up practice route (not a real drive).</desc></metadata>
+  <trk><name>Practice 2: clean</name>
+    <trkseg>
+      <trkpt lat="22.946519" lon="54.334182"></trkpt>
+      <trkpt lat="22.947007" lon="54.363413"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
