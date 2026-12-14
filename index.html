@@ -2,144 +2,87 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111827">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f5f5f7">
   <title>Athar: off-road route check</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css"
+        integrity="sha384-6QsiPFEuz7gYJPDZq103sCr5aKoBCbqAXJq1fEUzeUHeJmXFTMGzGuUmfP4j5w5b" crossorigin="anonymous">
   <link rel="stylesheet" href="app/css/app.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
 </head>
 <body>
-  <header id="topbar">
-    <div class="brand">Athar <span class="sub">off-road route check</span></div>
-    <div class="mode-switch" role="group" aria-label="Mode">
-      <button type="button" data-mode="dhafra" class="active">Al Dhafra</button>
-      <button type="button" data-mode="walking">Test area</button>
+  <div id="map" aria-label="Map"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- top: brand + mode -->
+  <header id="top">
+    <div class="brand" aria-label="Athar">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25c5-1 7-6 10-10s6-7 12-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="7.5" cy="24.4" r="2.6" fill="currentColor"/><circle cx="26" cy="7.4" r="2.6" fill="currentColor"/></svg>
+      <span>Athar</span>
     </div>
-    <button type="button" id="helpBtn" class="icon-btn" aria-label="Help">?</button>
+    <div class="seg" id="modeSeg" role="radiogroup" aria-label="Mode">
+      <button type="button" role="radio" data-mode="dhafra">Al Dhafra</button>
+      <button type="button" role="radio" data-mode="walking">Test field</button>
+      <span class="seg-thumb" aria-hidden="true"></span>
+    </div>
+    <button type="button" class="fab" id="helpBtn" aria-label="How Athar works"></button>
   </header>
 
-  <main id="layout">
-    <div id="map" aria-label="Map"></div>
-
-    <div id="drawbar" class="drawbar" hidden>
-      <span id="drawHint">Tap the map to add points</span>
-      <button type="button" id="drawUndo">Undo</button>
-      <button type="button" id="drawFinish" class="primary">Finish</button>
-      <button type="button" id="drawCancel">Cancel</button>
-    </div>
-    <div id="banner" class="banner" hidden role="alert"></div>
-    <div id="flash" aria-hidden="true"></div>
-    <div id="busy" class="busy" hidden>Working…</div>
-
-    <aside id="panel">
-      <button type="button" id="panelToggle" class="panel-toggle" aria-label="Show or hide the panel"><span></span></button>
-      <nav class="tabs" role="tablist">
-        <button type="button" data-tab="plan" class="active">Plan</button>
-        <button type="button" data-tab="check">Check</button>
-        <button type="button" data-tab="detours">Detours</button>
-        <button type="button" data-tab="export">Export</button>
-        <button type="button" data-tab="live">Live</button>
-      </nav>
-
-      <!-- PLAN -->
-      <section class="tab" id="tab-plan">
-        <div id="modeNote" class="note"></div>
-        <h3>Route</h3>
-        <div class="row">
-          <label class="btn primary file-btn">Upload route<input type="file" id="routeFile" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"></label>
-          <button type="button" class="btn" id="drawRouteBtn">Draw route</button>
-        </div>
-        <div id="routeInfo" class="muted small"></div>
-        <div id="routeError" class="error" hidden></div>
-
-        <h3>Map layers</h3>
-        <div class="row wrap">
-          <button type="button" class="btn walking-only" id="drawTestAreaBtn">Draw test area</button>
-          <button type="button" class="btn" id="drawNogoBtn">Draw no-go area</button>
-          <button type="button" class="btn" id="drawTrackBtn">Draw existing track</button>
-        </div>
-        <div id="layerInfo" class="muted small"></div>
-        <div class="row wrap">
-          <button type="button" class="btn small" id="saveLayersBtn">Save layers (GeoJSON)</button>
-          <label class="btn small file-btn">Load / import GeoJSON<input type="file" id="layersFile" accept=".geojson,.json,application/geo+json,application/json"></label>
-          <button type="button" class="btn small walking-only" id="exampleAreasBtn">Load example test areas</button>
-          <button type="button" class="btn small danger" id="clearLayersBtn">Clear drawn layers</button>
-        </div>
-
-        <details class="settings">
-          <summary>Trip settings</summary>
-          <label>Average speed (km/h) <input type="number" id="setSpeed" min="1" max="150" step="0.5"></label>
-          <label>Fuel use (L/100 km) <span class="tag">estimate, edit me</span> <input type="number" id="setFuel" min="1" max="100" step="0.5"></label>
-          <label>Fuel price (AED/L, optional) <input type="number" id="setPrice" min="0" max="20" step="0.01" placeholder="leave empty"></label>
-          <label>Existing-track corridor (m each side) <input type="number" id="setTrackWidth" min="0" max="100" step="1"></label>
-          <label class="dhafra-only">Planned start time (today) <input type="time" id="setStart"></label>
-          <label class="dhafra-only">Fuel available (L, optional) <input type="number" id="setFuelAvail" min="0" max="2000" step="1" placeholder="leave empty"></label>
-          <div id="fixedSettings" class="muted small"></div>
-        </details>
-
-        <button type="button" class="btn primary big" id="checkBtn" disabled>Check route</button>
-      </section>
-
-      <!-- CHECK -->
-      <section class="tab" id="tab-check" hidden>
-        <div id="checkEmpty" class="muted">Upload or draw a route, then press <b>Check route</b>.</div>
-        <div id="checkResults" hidden></div>
-      </section>
-
-      <!-- DETOURS -->
-      <section class="tab" id="tab-detours" hidden>
-        <div id="detourEmpty" class="muted">Check a route first.</div>
-        <div id="detourSummary"></div>
-        <ol id="detourList" class="detour-list"></ol>
-      </section>
-
-      <!-- EXPORT -->
-      <section class="tab" id="tab-export" hidden>
-        <div id="exportSummary" class="muted">Check a route and review its detours first.</div>
-        <label class="notice">
-          <input type="checkbox" id="responsibility">
-          <span>I have checked terrain, access and conditions. Athar's detours are suggestions.</span>
-        </label>
-        <button type="button" class="btn primary big" id="exportBtn" disabled>Download revised route (GPX)</button>
-        <p class="muted small">Only accepted detours go into the revised route. Rejected and unreviewed detours leave the original route unchanged there.</p>
-      </section>
-
-      <!-- LIVE -->
-      <section class="tab" id="tab-live" hidden>
-        <div id="passengerNote" class="warn-box dhafra-only"><b>Passenger operates the phone.</b> The driver never reads the screen while moving.</div>
-        <div id="liveIdle">
-          <label class="row"><input type="radio" name="liveRoute" value="revised" checked> Follow the revised route (accepted detours)</label>
-          <label class="row"><input type="radio" name="liveRoute" value="original"> Follow the original route</label>
-          <label class="row"><input type="radio" name="liveRoute" value="free"> Free roaming (no route: warnings only)</label>
-          <button type="button" class="btn primary big" id="startTripBtn">Start trip</button>
-          <div id="wakeNote" class="muted small"></div>
-          <h3>Replay (no driving needed)</h3>
-          <div class="row wrap">
-            <label class="btn small file-btn">Replay a GPX file<input type="file" id="replayFile" accept=".gpx,.kml"></label>
-            <button type="button" class="btn small" id="replayRouteBtn">Replay the route being followed</button>
-          </div>
-          <label>Speed <select id="replaySpeed"><option>1</option><option>2</option><option selected>5</option><option>10</option><option>30</option><option>60</option><option>120</option></select> × real time</label>
-          <label class="row"><input type="checkbox" id="replayNoise"> Add GPS error (5–10 m)</label>
-        </div>
-        <div id="liveRunning" hidden>
-          <div class="live-stats">
-            <div><span id="liveGps">GPS: waiting…</span></div>
-            <div><span id="liveRoute">–</span></div>
-            <div>Warnings: <b id="liveWarn">0</b> · Reroutes: <b id="liveReroute">0</b> · Points: <b id="livePts">0</b></div>
-          </div>
-          <button type="button" class="btn danger big" id="stopTripBtn">Stop trip</button>
-        </div>
-      </section>
-    </aside>
-  </main>
-
-  <div id="modal" class="modal" hidden role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <button type="button" class="modal-close icon-btn" id="modalClose" aria-label="Close">×</button>
-      <div id="modalBody"></div>
-    </div>
+  <!-- map controls (right) -->
+  <div id="mapctl">
+    <button type="button" class="fab" id="layersBtn" aria-label="Map style and legend"></button>
+    <button type="button" class="fab" id="locateBtn" aria-label="Locate me: show where I am"></button>
+    <button type="button" class="fab" id="fitBtn" aria-label="Show the whole route"></button>
+    <button type="button" class="fab" id="view3dBtn" aria-label="Show the 3D view"></button>
+    <div class="zoom"><button type="button" class="fab" id="zoomIn" aria-label="Zoom in"></button><button type="button" class="fab" id="zoomOut" aria-label="Zoom out"></button></div>
   </div>
+
+  <!-- tool palette (test field / drawing) -->
+  <nav id="palette" aria-label="Tools"></nav>
+  <div id="toolhint" class="toolhint" hidden><span id="toolhintText"></span><button type="button" class="chip" id="toolUndo"></button><button type="button" class="chip strong" id="toolDone">Done</button></div>
+
+  <!-- selected shape inspector -->
+  <div id="inspector" class="inspector" hidden></div>
+
+  <!-- legend / basemap popover -->
+  <section id="legend" class="card legend" hidden aria-label="Map style and legend"></section>
+
+  <!-- 3D card -->
+  <section id="card3d" class="card card3d" hidden aria-label="3D view">
+    <div class="c3-head"><span id="c3title">3D view</span><span class="c3-note">Sketch, not to scale</span>
+      <button type="button" class="icon-btn" id="c3expand" aria-label="Enlarge the 3D view"></button>
+      <button type="button" class="icon-btn" id="c3close" aria-label="Close the 3D view"></button></div>
+    <div id="view3d"></div>
+  </section>
+
+  <!-- live HUD -->
+  <section id="hud" class="hud" hidden aria-live="polite">
+    <div class="hud-icon" id="hudIcon"></div>
+    <div class="hud-text"><div id="hudMain">Starting…</div><div id="hudSub" class="hud-sub"></div></div>
+    <div class="hud-bar"><i id="hudProg"></i></div>
+  </section>
+  <div id="banner" class="banner" hidden role="alert"></div>
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <!-- sheet (bottom on phones, side on desktop) -->
+  <aside id="sheet" aria-label="Panel">
+    <div class="grip" id="grip" aria-hidden="true"><i></i></div>
+    <div class="sheet-head"><button type="button" class="icon-btn" id="backBtn" aria-label="Back" hidden></button><h1 id="sheetTitle">Plan</h1><div id="busy" class="busy" hidden><i></i><span>Working…</span></div></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </aside>
+
+  <dialog id="modal"><button type="button" class="icon-btn modal-close" id="modalClose" aria-label="Close"></button><div id="modalBody"></div></dialog>
+
+  <input type="file" id="routeFile" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
+  <input type="file" id="layersFile" accept=".geojson,.json,application/geo+json,application/json" hidden>
+  <input type="file" id="replayFile" accept=".gpx,.kml" hidden>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
@@ -152,7 +95,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.5.1/turf.min.js"
           integrity="sha384-fGlxiSRJe28xk/Jqxiwk1lJzlwiZLAfpkOuvvnvBwtEyeDyoBW86I0nQK4OLmZ5M" crossorigin="anonymous"></script>
   <script src="app/config.js"></script>
+  <script src="app/js/icons.js"></script>
   <script src="app/js/geo.js"></script>
   <script src="app/js/main.js"></script>
+  <script type="module" src="app/js/view3d.js"></script>
 </body>
 </html>
