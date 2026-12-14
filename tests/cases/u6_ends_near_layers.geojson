@@ -1,0 +1,79 @@
+{
+ "type": "FeatureCollection",
+ "name": "Update 6: route ends near test areas (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area A"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3575005,
+       23.08243
+      ],
+      [
+       54.3577931,
+       23.0824349
+      ],
+      [
+       54.3577878,
+       23.0827056
+      ],
+      [
+       54.3574952,
+       23.0827007
+      ],
+      [
+       54.3575005,
+       23.08243
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area B"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3623772,
+       23.0825116
+      ],
+      [
+       54.3626698,
+       23.0825165
+      ],
+      [
+       54.3626645,
+       23.0827872
+      ],
+      [
+       54.3623719,
+       23.0827823
+      ],
+      [
+       54.3623772,
+       23.0825116
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up test case. Test areas are not real habitat."
+ }
+}

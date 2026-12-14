@@ -78,3 +78,44 @@ fs.mkdirSync(path.join(__dirname, '..', 'data', 'test_areas'), { recursive: true
 writeIfChanged(path.join(__dirname, '..', 'data', 'test_areas', 'example_test_areas.geojson'), JSON.stringify(example, null, 1));
 write('walk_route_straight.gpx', gpx([[[W0[0], W0[1]], [W0[0] + 450, W0[1]]]], 'Straight walk from Start to End'));
 console.log('wrote data/test_areas/example_test_areas.geojson');
+
+// --- Update 6: made-up cases for the Test area mode guards, the detour-loop fix and the long-detour line.
+//     Each pair (layers + route) is loaded on its own in Test area mode. All shapes are invented.
+const layersFC = (features, name) => Object.assign(fc(features, name), { athar: { kind: 'athar-layers', mode: 'walking', note: 'Made-up test case. Test areas are not real habitat.' } });
+const at = (ox, oy) => ({ r: (x0, y0, x1, y1) => rect(ox + x0, oy + y0, ox + x1, oy + y1), g: (pts, name) => gpx([pts.map(([x, y]) => [ox + x, oy + y])], name) });
+{ // loop: tiny area (7.3 x 4.5 m); a 37.7 m route clips it. The end is 4.7 m from the area (inside the 25 m zone), the start 25.3 m.
+  // Before the fix (zone cells at 30x, zone-only keep rule): a 105 m detour (2.8 x the stretch); after: 44 m. Guards: end near, small area, short route.
+  const c = at(6000, 3000);
+  write('u6_loop_layers.geojson', layersFC([poly(c.r(0, 0, 7.3, 4.5), { layer: 'test_area', name: 'Test area B' })], 'Update 6: detour loop (made up)'));
+  write('u6_loop_route.gpx', c.g([[-24, -8], [12, 3]], 'Update 6: short route clipping a tiny test area'));
+}
+{ // ends near: the 450 m route starts 10 m from one 30 x 30 m test area and ends 10 m from another. Only the ends guard
+  // ("Start and end are within 25 m"); the loop case above shows the single-end form ("End is within 25 m").
+  const c = at(6000, 3500);
+  write('u6_ends_near_layers.geojson', layersFC([poly(c.r(-40, -15, -10, 15), { layer: 'test_area', name: 'Test area A' }), poly(c.r(460, -15, 490, 15), { layer: 'test_area', name: 'Test area B' })], 'Update 6: route ends near test areas (made up)'));
+  write('u6_ends_near_route.gpx', c.g([[0, 0], [450, 0]], 'Update 6: route starting and ending 10 m from test areas'));
+}
+{ // small area: a normal 30 x 30 m area and an 8 x 5 m one on a 450 m walk. Only the small-area guard.
+  const c = at(6000, 4000);
+  write('u6_small_area_layers.geojson', layersFC([poly(c.r(100, -15, 130, 15), { layer: 'test_area', name: 'Test area A' }), poly(c.r(300, -2.5, 308, 2.5), { layer: 'test_area', name: 'Test area B' })], 'Update 6: small test area (made up)'));
+  write('u6_small_area_route.gpx', c.g([[0, 0], [450, 0]], 'Update 6: 450 m walk past a small test area'));
+}
+{ // short route: a 60 m walk, the test area 90 m beyond its end. Only the short-route guard.
+  const c = at(6000, 4500);
+  write('u6_short_route_layers.geojson', layersFC([poly(c.r(150, -15, 180, 15), { layer: 'test_area', name: 'Test area A' })], 'Update 6: short route (made up)'));
+  write('u6_short_route_route.gpx', c.g([[0, 0], [60, 0]], 'Update 6: 60 m walk'));
+}
+{ // accidental: three normal areas, a 4 km x 0.3 km sliver 2 km away, and a normal area 20 km away.
+  const c = at(6000, 5000);
+  write('u6_accidental_layers.geojson', layersFC([
+    poly(c.r(0, 0, 30, 30), { layer: 'test_area', name: 'Test area A' }), poly(c.r(95, 0, 125, 30), { layer: 'test_area', name: 'Test area B' }),
+    poly(c.r(190, 0, 220, 30), { layer: 'test_area', name: 'Test area C' }),
+    poly(c.r(-2000, 2000, 2000, 2300), { layer: 'test_area', name: 'Test area D' }), poly(c.r(20000, 0, 20030, 30), { layer: 'test_area', name: 'Test area E' }),
+  ], 'Update 6: accidental-looking test areas (made up)'));
+}
+{ // long detour: a 70 x 6 m no-go wall across a 450 m walk; the detour round it is about 2.1 x the stretch it replaces.
+  const c = at(6000, 6000);
+  write('u6_long_detour_layers.geojson', layersFC([poly(c.r(220, -35, 226, 35), { layer: 'nogo', name: 'No-go wall' })], 'Update 6: long detour (made up)'));
+  write('u6_long_detour_route.gpx', c.g([[0, 0], [450, 0]], 'Update 6: 450 m walk across a no-go wall'));
+}
+console.log('wrote Update 6 cases');

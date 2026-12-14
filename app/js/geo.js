@@ -387,6 +387,52 @@
     const inside = insideWhich(px, py, cand);
     return { dist: best, inside: inside ? inside.id : null, nearest: nearest ? nearest.id : null };
   }
+  // ---- shape size and spacing (Update 6 test-area guards). Rings are [[x, y], ...] in metres.
+  /** Convex hull of points (monotone chain), counter-clockwise, without repeating the first point. */
+  function convexHull(points) {
+    const p = points.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = [];
+    for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+    return lo.slice(0, -1).concat(hi.slice(0, -1));
+  }
+  /** Narrowest width of a ring: the smallest distance between two parallel lines enclosing it (rotating calipers). */
+  function minWidth(ring) {
+    const h = convexHull(ring);
+    if (h.length < 3) return 0;
+    let best = Infinity;
+    for (let i = 0; i < h.length; i++) {
+      const a = h[i], b = h[(i + 1) % h.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (!L) continue;
+      let m = 0;
+      for (const q of h) m = Math.max(m, Math.abs((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / L);
+      best = Math.min(best, m);
+    }
+    return best;
+  }
+  /** Largest distance between two points of a ring. */
+  function diameter(ring) {
+    let m = 0;
+    for (let i = 0; i < ring.length; i++) for (let j = i + 1; j < ring.length; j++) m = Math.max(m, Math.hypot(ring[i][0] - ring[j][0], ring[i][1] - ring[j][1]));
+    return m;
+  }
+  /** Shortest distance between two rings; 0 if they touch, cross or one is inside the other. */
+  function ringDistance(A, B) {
+    const inRing = (x, y, r) => pointInPoly(x, y, { rings: [r] });
+    if (A.some((q) => inRing(q[0], q[1], B)) || B.some((q) => inRing(q[0], q[1], A))) return 0;
+    const hits = [];
+    for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j + 1 < B.length; j++) {
+      segParams(A[i][0], A[i][1], A[i + 1][0], A[i + 1][1], B[j][0], B[j][1], B[j + 1][0], B[j + 1][1], hits);
+      if (hits.length) return 0;
+    }
+    let m = Infinity;
+    const vs = (P, Q) => { for (const q of P) for (let j = 0; j + 1 < Q.length; j++) m = Math.min(m, pointSegDist(q[0], q[1], Q[j][0], Q[j][1], Q[j + 1][0], Q[j + 1][1])); };
+    vs(A, B); vs(B, A);
+    return m;
+  }
+
   /** True if the polyline enters any polygon (crosses an edge or has a vertex inside). */
   function lineEntersPolys(pts, set) {
     if (!set || !set.polys.length) return false;
@@ -427,6 +473,7 @@
     stadiumT, nearSegmentsIntervals, segmentsOf, polygonEdges,
     unionIntervals, intersectIntervals, subtractIntervals, totalLength,
     pointSegDist, nearestOnLine, distanceToPolys, lineEntersPolys, toGPX, xmlEscape,
+    convexHull, minWidth, diameter, ringDistance,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Athar.geo;
 })(typeof self !== 'undefined' ? self : globalThis);

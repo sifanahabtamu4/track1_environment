@@ -322,7 +322,8 @@
     L_.tracks.forEach((f, i) => { const l = L.geoJSON(f, { style: trackStyle }).addTo(drawnLayer); deletable(l, L_.tracks, i, 'existing track'); });
     layerSummary();
   }
-  $('saveLayersBtn').addEventListener('click', () => {
+  $('saveLayersBtn').addEventListener('click', async () => {
+    if (S.mode === 'walking' && dropAccidental()) { persist(); renderLayers(); await pushLayers(); if (S.route) runCheck(); }
     const L_ = S.layers[S.mode];
     const features = [].concat(L_.testAreas || [], L_.nogo, L_.tracks, L_.markers || []);
     const fc = { type: 'FeatureCollection', name: `Athar layers (${S.mode === 'walking' ? 'test area mode' : 'Al Dhafra'})`,
@@ -339,6 +340,7 @@
     if (hasTest && S.mode !== 'walking') {
       if (!confirm('This file contains test areas. Switch to Test area mode to load it?')) return;
       await setMode('walking');
+      if (S.mode !== 'walking') return;
     }
     const L_ = S.layers[S.mode];
     const existing = (L_.testAreas || []).length + L_.nogo.length + L_.tracks.length;
@@ -360,6 +362,7 @@
     }
     if (S.mode === 'walking') { L_.testAreas = next.testAreas; L_.markers = next.markers; }
     L_.nogo = next.nogo; L_.tracks = next.tracks;
+    if (S.mode === 'walking') dropAccidental();
     persist(); renderLayers(); await pushLayers();
     const b = L.featureGroup(drawnLayer.getLayers()).getBounds();
     if (b.isValid()) map.fitBounds(b.pad(0.3));
@@ -571,6 +574,85 @@
     return h;
   }
 
+  // ------------------------------------------------------------------ Test area guards (Update 6)
+  // Warnings, not blocks: a test that cannot work (ends inside a planning zone, tiny areas, a very short walk),
+  // and test areas that look drawn by accident (very large, or far from all the others).
+  const ringsUTM = (f) => {
+    const gm = f && f.geometry; if (!gm) return [];
+    const polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : [];
+    return polys.map((p) => p[0].map((c) => geo.toUTM(c)));
+  };
+  const areaName = (f, i) => (f.properties && f.properties.name) || `Test area ${i + 1}`;
+  const fmtAcross = (m) => (m < 10 ? m.toFixed(1) : String(Math.round(m)));
+  const fmtFar = (m) => (m >= 10000 ? Math.round(m / 1000) : (m / 1000).toFixed(1)) + ' km';
+  function walkingGuards(t) {
+    const out = [], W = S.layers.walking, margin = FIXED.walking.planMargin;
+    const parts = S.route.parts, lastPart = parts[parts.length - 1];
+    const ends = [['Start', parts[0][0]], ['End', lastPart[lastPart.length - 1]]];
+    const sets = [['test area', W.testAreas || []], ['no-go area', W.nogo || []]].filter(([, fs]) => fs.length).map(([k, fs]) => [k, geo.polySetFromFeatures(fs)]);
+    const near = ends.map(([label, p]) => {
+      const xy = geo.toUTM(p);
+      for (const [kind, set] of sets) { const r = geo.distanceToPolys(xy[0], xy[1], set, margin); if (r.inside !== null || r.dist <= margin) return { label, kind }; }
+      return null;
+    }).filter(Boolean);
+    if (near.length === 2 && near[0].kind === near[1].kind) out.push(`Start and end are within ${margin} m of a ${near[0].kind}: detours can't keep ${margin} m clear there. Move the points further away.`);
+    else near.forEach((n) => out.push(`${n.label} is within ${margin} m of a ${n.kind}: detours can't keep ${margin} m clear there. Move the point further away.`));
+    (W.testAreas || []).forEach((f, i) => {
+      const rings = ringsUTM(f); if (!rings.length) return;
+      const w = Math.min(...rings.map((r) => geo.minWidth(r)));
+      if (w < 15) out.push(`${areaName(f, i)} is only ${fmtAcross(w)} m across: phone GPS error is 5–10 m, so alerts will be unreliable. Draw areas at least 20–30 m across.`);
+    });
+    if (t.length < 100) out.push(`Route is very short for a walking test (${Math.round(t.length)} m). Aim for 400–500 m.`);
+    return out;
+  }
+  /** Test areas that look accidental: more than 1 km across, or more than 5 km from the main group of areas.
+   *  Sizes and gaps use each area's convex outline, so a large imported file stays fast; an outline can only
+   *  make an area look closer than it is, never farther, so this adds no false "far" flags. */
+  function accidentalAreas(feats) {
+    const info = feats.map((f, i) => {
+      const hull = geo.convexHull(ringsUTM(f).flat());
+      const xs = hull.map((p) => p[0]), ys = hull.map((p) => p[1]);
+      return { i, name: areaName(f, i), hull, ring: hull.concat(hull.slice(0, 1)), bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], across: geo.diameter(hull) };
+    }).filter((a) => a.hull.length);
+    const gap = (a, b) => Math.hypot(Math.max(0, b.bb[0] - a.bb[2], a.bb[0] - b.bb[2]), Math.max(0, b.bb[1] - a.bb[3], a.bb[1] - b.bb[3])); // never more than the true distance
+    const dist = (a, b) => (a.hull.length < 3 || b.hull.length < 3 ? Math.min(...a.hull.map((p) => Math.min(...b.hull.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))) : geo.ringDistance(a.ring, b.ring));
+    const within = (a, b, d) => gap(a, b) <= d && (Math.hypot(a.hull[0][0] - b.hull[0][0], a.hull[0][1] - b.hull[0][1]) <= d || dist(a, b) <= d);
+    const nearest = (a, others) => { // smallest distance from a to any of others, checking the closest boxes first
+      let best = Infinity;
+      for (const o of others.map((o) => [gap(a, o), o]).sort((p, q) => p[0] - q[0])) { if (o[0] >= best) break; best = Math.min(best, dist(a, o[1])); }
+      return best;
+    };
+    const big = info.filter((a) => a.across > 1000), rest = info.filter((a) => a.across <= 1000);
+    // group the other areas, linking any two within 5 km (union-find); the largest group is the main one (none on a tie)
+    const up = rest.map((_, j) => j), find = (j) => (up[j] === j ? j : (up[j] = find(up[j])));
+    for (let u = 0; u < rest.length; u++) for (let v = u + 1; v < rest.length; v++) if (find(u) !== find(v) && within(rest[u], rest[v], 5000)) up[find(u)] = find(v);
+    const size = new Map(); rest.forEach((_, j) => size.set(find(j), (size.get(find(j)) || 0) + 1));
+    const top = Math.max(0, ...size.values()), tops = [...size].filter(([, n]) => n === top).map(([r]) => r);
+    const main = tops.length === 1 ? rest.filter((_, j) => find(j) === tops[0]) : null;
+    const flags = [];
+    for (const a of info) {
+      const isBig = a.across > 1000, outside = main && !main.includes(a);
+      if (!isBig && !outside) continue;
+      const far = nearest(a, (main || rest).filter((m) => m !== a));
+      const why = [];
+      if (isBig) why.push(`${(a.across / 1000).toFixed(1)} km across`);
+      if (far > 5000 && far < Infinity) why.push(`${fmtFar(far)} from the others`);
+      if (why.length) flags.push({ i: a.i, name: a.name, text: why.join(' and ') });
+    }
+    return flags.sort((p, q) => p.i - q.i);
+  }
+  /** Ask about each accidental-looking test area (one question for all when there are more than 3); delete the ones confirmed. Returns how many were deleted. */
+  function dropAccidental() {
+    const L_ = S.layers.walking, flags = accidentalAreas(L_.testAreas || []);
+    let del;
+    if (flags.length > 3) {
+      const list = flags.slice(0, 5).map((fl) => `${fl.name} (${fl.text})`).join('; ') + (flags.length > 5 ? `; and ${flags.length - 5} more` : '');
+      del = confirm(`${flags.length} test areas look accidental (more than 1 km across or more than 5 km from the others): ${list}. Delete all ${flags.length}?`) ? flags.map((fl) => fl.i) : [];
+    } else del = flags.filter((fl) => confirm(`${fl.name} looks accidental: it is ${fl.text}. Delete it?`)).map((fl) => fl.i);
+    if (del.length) L_.testAreas = L_.testAreas.filter((f, i) => !del.includes(i));
+    return del.length;
+  }
+
   // ------------------------------------------------------------------ check results
   function renderCheck() {
     const a = S.analysis, t = a.totals, sp = a.spacing, test = S.mode === 'walking';
@@ -598,6 +680,7 @@
         `<div><span class="lbl">On existing tracks</span><b>${approx}${km(t.on)}</b><span class="lbl">${sparse ? 'unreliable' : 'low added impact'}</span></div>` +
         `<div class="head"><span class="lbl">Off tracks</span><b>${approx}${km(t.off)}</b><span class="lbl">${sparse ? 'unreliable' : 'headline'}</span></div></div>`;
     }
+    if (test) walkingGuards(t).forEach((w) => { h += `<div class="warn-box">${esc(w)}</div>`; });
     if (sparse) h += `<div class="warn-box">Sparse GPS track: one point every ~${Math.round(sp.median)} m. Crossing figures are approximate, and the on-track/off-track split is unreliable.</div>`;
     if (t.outsideCoverage > 1) h += `<div class="warn-box">${len(t.outsideCoverage)} of this route is outside the area Athar has habitat data for (the Asab demo area). Habitat there is <b>not checked</b>.</div>`;
     if (t.startsOrEndsInside) h += `<div class="warn-box">The route starts or ends inside ${habNameOne()}. No detour can avoid crossing it there; the shortest crossing is suggested.</div>`;
@@ -632,6 +715,11 @@
     if (st.price !== '' && st.price !== undefined && !isNaN(Number(st.price)) && Number(st.price) > 0) s += ` (${litres >= 0 ? '+' : '−'}${Math.abs(litres * Number(st.price)).toFixed(2)} AED)`;
     return s;
   }
+  // Update 6: flag a detour much longer than the stretch it replaces (display only; the engine is unchanged)
+  function longDetourLine(st) {
+    const ratio = st.sectionLength > 0 && st.detourLength ? st.detourLength / st.sectionLength : 0;
+    return ratio > 2 ? `<div class="warn-box">This detour is ${ratio.toFixed(1)} times longer than the stretch it replaces. Check it carefully before accepting.</div>` : '';
+  }
   function renderDetours() {
     const a = S.analysis;
     const list = $('detourList');
@@ -664,7 +752,7 @@
             : `<div>Adds <b>${fmtM(-avoided)}</b> of ${habName()} (${fmtM(st.insideBefore)} → ${fmtM(st.insideAfter)})</div>`) +
           (st.nogoBefore > 0 ? `<div>Takes the route out of a no-go area (${fmtM(st.nogoBefore)} inside it now)</div>` : '') +
           (st.clearanceAfter !== undefined ? `<div>Closest approach to a test area or no-go area: ${Math.round(st.clearanceBefore)} m → <b>${Math.round(st.clearanceAfter)} m</b></div>` : '') +
-          `<div>Extra distance: <b>${signed(st.extra)}</b></div><div class="small">${costLine(st.extra)}</div>` +
+          `<div>Extra distance: <b>${signed(st.extra)}</b></div><div class="small">${costLine(st.extra)}</div>` + longDetourLine(st) +
           (st.insideAfter > 0.5 ? `<div class="small">Still crosses ${fmtM(st.insideAfter)}: no way round within the corridor there.</div>` : '') +
           '<span class="untested">Untested ground: check terrain</span>' +
           '<div class="actions"><button type="button" class="btn small" data-act="review">Review side by side</button>' +
@@ -770,7 +858,7 @@
     const avoided = st.insideBefore - st.insideAfter;
     $('reviewInfo').innerHTML = `<div class="figs"><div>${S.mode === 'walking' ? 'Test area' : 'Habitat'} ${avoided >= 0 ? 'avoided' : 'added'}</div><div>${fmtM(Math.abs(avoided))}</div>` +
       `<div>Extra distance</div><div>${signed(st.extra)}</div><div>Decision</div><div>${dec || 'not reviewed'}</div></div>` +
-      `<div class="small">${costLine(st.extra)}</div><span class="untested" style="display:inline-block;margin:6px 0;font-weight:700;color:#92400e;background:#fef3c7;border-radius:4px;padding:2px 8px">Untested ground: check terrain</span>`;
+      `<div class="small">${costLine(st.extra)}</div>` + longDetourLine(st) + `<span class="untested" style="display:inline-block;margin:6px 0;font-weight:700;color:#92400e;background:#fef3c7;border-radius:4px;padding:2px 8px">Untested ground: check terrain</span>`;
   }
   function closeModal() {
     $('modal').hidden = true;

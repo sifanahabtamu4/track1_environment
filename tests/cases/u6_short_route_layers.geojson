@@ -1,0 +1,45 @@
+{
+ "type": "FeatureCollection",
+ "name": "Update 6: short route (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area A"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3591772,
+       23.0914847
+      ],
+      [
+       54.3594698,
+       23.0914896
+      ],
+      [
+       54.3594645,
+       23.0917603
+      ],
+      [
+       54.3591719,
+       23.0917554
+      ],
+      [
+       54.3591772,
+       23.0914847
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up test case. Test areas are not real habitat."
+ }
+}

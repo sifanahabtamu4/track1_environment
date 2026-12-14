@@ -29,7 +29,7 @@
       speedKmh: 4.5,
       // Update 4 (walking only): detours keep planMargin clear of test areas and no-go areas (planning zones);
       // warnings by distance only (no heading); warning and inside alert each need 3 consecutive readings.
-      planMargin: 25, planZone: true, warnByHeading: false, warnConfirm: 3, insideConfirm: 3,
+      planMargin: 25, planCost: 3, planZone: true, warnByHeading: false, warnConfirm: 3, insideConfirm: 3,
     },
   };
 
@@ -431,7 +431,8 @@
       if (ngPolys.length) rasterNearSegments(mg, xs, ys, g.polygonEdges(ngPolys), S.planMargin);
     }
     for (let i = 0; i < n; i++) {
-      if ((hab[i] || (mg && mg[i])) && !trk[i]) cost[i] = S.habitatCost;
+      if (hab[i] && !trk[i]) cost[i] = S.habitatCost;
+      else if (mg && mg[i] && !trk[i]) cost[i] = (S.planCost || S.habitatCost);
       if (!cor[i] || ng[i]) cost[i] = Infinity;
     }
     return { x0: bx0, y0: by0, xs, ys, rows, cols, cost, hab, trk, ng, cor };
@@ -578,7 +579,7 @@
           // keep it if it reduces (off-track) habitat, or takes the route out of a no-go area; never over max extra.
           // With planning zones, "reduces" is measured on the grown areas (length within planMargin of an area).
           let reduces = after < before;
-          if (zoned) { st.planAfter = planLen(d.line); st.clearanceAfter = clearance(d.line); reduces = st.planAfter < st.planBefore; }
+          if (zoned) { st.planAfter = planLen(d.line); st.clearanceAfter = clearance(d.line); reduces = st.planAfter < st.planBefore || after < before; }
           if ((reduces || nogoBefore > 0) && extra <= S.maxExtra) st.status = 'suggested';
           else st.reason = extra > S.maxExtra ? 'longer than the maximum extra distance' : 'does not reduce habitat';
         } else {

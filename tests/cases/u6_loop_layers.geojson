@@ -1,0 +1,45 @@
+{
+ "type": "FeatureCollection",
+ "name": "Update 6: detour loop (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area B"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3579762,
+       23.07806
+      ],
+      [
+       54.3580474,
+       23.0780612
+      ],
+      [
+       54.3580466,
+       23.0781018
+      ],
+      [
+       54.3579754,
+       23.0781006
+      ],
+      [
+       54.3579762,
+       23.07806
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up test case. Test areas are not real habitat."
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "type": "FeatureCollection",
+ "name": "Update 6: long detour (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "nogo",
+    "name": "No-go wall"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3595988,
+       23.1048512
+      ],
+      [
+       54.3596573,
+       23.1048522
+      ],
+      [
+       54.359645,
+       23.1054839
+      ],
+      [
+       54.3595864,
+       23.1054829
+      ],
+      [
+       54.3595988,
+       23.1048512
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up test case. Test areas are not real habitat."
+ }
+}

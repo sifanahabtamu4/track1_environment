@@ -1,0 +1,79 @@
+{
+ "type": "FeatureCollection",
+ "name": "Update 6: small test area (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area A"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3587777,
+       23.0869647
+      ],
+      [
+       54.3590703,
+       23.0869696
+      ],
+      [
+       54.359065,
+       23.0872403
+      ],
+      [
+       54.3587724,
+       23.0872354
+      ],
+      [
+       54.3587777,
+       23.0869647
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area B"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3607263,
+       23.0871101
+      ],
+      [
+       54.3608043,
+       23.0871115
+      ],
+      [
+       54.3608034,
+       23.0871566
+      ],
+      [
+       54.3607254,
+       23.0871553
+      ],
+      [
+       54.3607263,
+       23.0871101
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up test case. Test areas are not real habitat."
+ }
+}

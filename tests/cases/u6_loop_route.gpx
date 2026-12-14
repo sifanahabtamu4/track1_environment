@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Update 6: short route clipping a tiny test area</name><desc>Made-up test route (not a real drive).</desc><time>2026-12-13T22:06:25.139Z</time></metadata>
+  <trk><name>Update 6: short route clipping a tiny test area</name>
+    <trkseg>
+      <trkpt lat="23.077984" lon="54.357743"></trkpt>
+      <trkpt lat="23.078089" lon="54.358093"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

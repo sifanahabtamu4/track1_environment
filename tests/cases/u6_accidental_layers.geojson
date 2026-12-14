@@ -1,0 +1,181 @@
+{
+ "type": "FeatureCollection",
+ "name": "Update 6: accidental-looking test areas (made up)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area A"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3576232,
+       23.0961074
+      ],
+      [
+       54.3579158,
+       23.0961123
+      ],
+      [
+       54.3579105,
+       23.0963831
+      ],
+      [
+       54.3576179,
+       23.0963781
+      ],
+      [
+       54.3576232,
+       23.0961074
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area B"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3585498,
+       23.096123
+      ],
+      [
+       54.3588425,
+       23.0961279
+      ],
+      [
+       54.3588372,
+       23.0963986
+      ],
+      [
+       54.3585445,
+       23.0963937
+      ],
+      [
+       54.3585498,
+       23.096123
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area C"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3594765,
+       23.0961385
+      ],
+      [
+       54.3597691,
+       23.0961434
+      ],
+      [
+       54.3597638,
+       23.0964141
+      ],
+      [
+       54.3594712,
+       23.0964092
+      ],
+      [
+       54.3594765,
+       23.0961385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area D"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.3377587,
+       23.1138266
+      ],
+      [
+       54.3767813,
+       23.1144806
+      ],
+      [
+       54.3767286,
+       23.1171877
+      ],
+      [
+       54.3377052,
+       23.1165336
+      ],
+      [
+       54.3377587,
+       23.1138266
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "layer": "test_area",
+    "name": "Test area E"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       54.5527275,
+       23.0992544
+      ],
+      [
+       54.5530202,
+       23.0992589
+      ],
+      [
+       54.5530153,
+       23.0995297
+      ],
+      [
+       54.5527226,
+       23.0995251
+      ],
+      [
+       54.5527275,
+       23.0992544
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "athar": {
+  "kind": "athar-layers",
+  "mode": "walking",
+  "note": "Made-up test case. Test areas are not real habitat."
+ }
+}

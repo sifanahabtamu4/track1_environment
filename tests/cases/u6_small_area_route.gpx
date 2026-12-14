@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Athar" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Update 6: 450 m walk past a small test area</name><desc>Made-up test route (not a real drive).</desc><time>2026-12-13T21:54:46.721Z</time></metadata>
+  <trk><name>Update 6: 450 m walk past a small test area</name>
+    <trkseg>
+      <trkpt lat="23.087084" lon="54.357800"></trkpt>
+      <trkpt lat="23.087157" lon="54.362189"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

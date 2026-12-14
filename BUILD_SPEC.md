@@ -9,6 +9,7 @@
 - **Update 3:** spot-check version 2 facts (section 5.3), sparse GPS warning (section 6, item 2, and section 7.3), Asab headline wording (section 11), demo default view (section 6, item 1), check 3b(vi).
 - **Update 4:** answers to the build report: grid-cell limitation (section 5.1) and checks 5(a) and 5(c) reworded to the reference behaviour; walking-mode planning margin and warning logic (sections 5.2, 7.1, 7.2), Test A site rules (section 10); satellite imagery through the Esri Basemap Styles service with an API key and a street-map fallback (section 8, section 11); sunset and fuel-range extras accepted while off unless their inputs are entered (section 6). After the check 7 trade-off, the team chose a 25 m planning margin, a 15 m warning and 3 readings (14 Dec 2026).
 - **Update 5:** fixes from an independent review: switching mode clears the route (section 6, item 1); headline wording with no tracks loaded (section 5.3, rule 6); "Within 25 m of test areas" in Test area mode (section 6, item 2); legend collapsed on phones (section 8); walking off-route 20 m for 5 s (section 7.2) and a 3 m wobble scenario in check 7 (section 9); a UI check for the mode switch (section 9, check 9). The 404 for `data/asab_tracks.geojson` is known and accepted (handled silently).
+- **Update 6:** oversized detour loop in Test area mode (14 Dec 2026). Cells that are only in a planning zone cost 3× (real test-area cells stay 30×), and a detour is also kept when it reduces the real test-area length (sections 5.1 and 5.2). Warning boxes for tests that cannot work, and prompts for test areas that look drawn by accident (section 6, item 7). A "times longer" line on long detours in both modes (section 6, items 3 and 4). Site rule for start and end points (section 10). UI check 10 (section 9).
 
 This file holds every decision the team has already made. Build exactly this. Where anything here conflicts with existing code, or something is unclear, **stop and ask**; don't guess.
 
@@ -142,6 +143,8 @@ BUILD_SPEC.md
    - its extra length is no more than **max extra**; and
    - it enters no no-go area.
 
+   **Update 6 (walking mode, planning zones):** "reduces" means the detour reduces the length inside planning zones **or** the length inside the real test areas. Without the second part, a detour that removes every metre of real test area could still be rejected when the route's own start or end lies inside a zone, because no detour can leave that zone.
+
    Otherwise report **"No safe detour found"** for that stretch and leave the route unchanged there.
 6. Smooth or simplify the path **only the way `detour_suggest.py` does.** If you add smoothing, the smoothed line must not enter more habitat or any no-go area.
 
@@ -152,12 +155,12 @@ BUILD_SPEC.md
 | Setting | Al Dhafra | Walking test | Note |
 |---|---|---|---|
 | Cell size | 25 m | 2 m | A cell is habitat when its centre is inside habitat: gaps narrower than 2 cells are not always closed (section 5.1, limitation) |
-| Habitat cost | 30 × open ground | 30 × open ground | Same logic in both modes |
+| Habitat cost | 30 × open ground | 30 × open ground; 3 × for cells that are only in a planning zone (Update 6) | Real habitat and real test-area cells cost the same in both modes |
 | Corridor (either side of the route) | 1 km | 60 m | |
 | Max extra distance per detour | 2 km | 150 m | |
 | Merge gap | 500 m | 30 m | |
 | Start/end margin | 150 m | 10 m | |
-| Planning margin (Update 4) | none | 25 m (team decision after check 7, 14 Dec 2026) | Walking only. The detour engine treats each test area and no-go area as grown by this margin ("planning zones"): stretches, grid costs and the keep/reject test use the grown areas, so detours keep this far away. Reported figures still use the real areas. |
+| Planning margin (Update 4) | none | 25 m (team decision after check 7, 14 Dec 2026) | Walking only. The detour engine treats each test area and no-go area as grown by this margin ("planning zones"): stretches, grid costs and the keep/reject test use the grown areas, so detours keep this far away. **Update 6:** on the grid, cells only in a zone cost 3× and real area cells 30×. At 30× for zone cells, A* looped round the corridor edge to avoid zone cells near a route end inside a zone (a 109 m detour, about 3 × the route, to avoid 3.1 m of test area). Reported figures still use the real areas. |
 
 The walking values are the Al Dhafra values scaled down, then adjusted for phone GPS error (roughly 5–10 m [Unverified]). Check them in the desk test before the field test (section 9, check 7).
 
@@ -220,7 +223,8 @@ If `data/asab_tracks.geojson` doesn't exist yet, build and test the feature with
    - **extra time**, at an adjustable average speed (default 40 km/h in Al Dhafra [ASSUMPTION, adjustable], 4.5 km/h walking);
    - **extra fuel in litres**, from consumption entered by the user (default 20 L/100 km [ASSUMPTION, labelled "estimate, edit me"]), plus AED only if the user enters a fuel price;
    - the label **"untested ground: check terrain"**.
-4. **Detour review:** the original and the detour side by side on satellite imagery, with Accept and Reject buttons. Only accepted detours go into the revised route.
+   - **Update 6, both modes:** if the detour is more than 2 × the length of the section it replaces, the line "This detour is N times longer than the stretch it replaces. Check it carefully before accepting." Display only; the engine is unchanged.
+4. **Detour review:** the original and the detour side by side on satellite imagery, with Accept and Reject buttons. Only accepted detours go into the revised route. **Update 6:** the review shows the same "times longer" line as the list.
 5. **Drawing no-go areas:** the leader draws polygons. Detours never enter them.
    - **"Draw existing track"** tool next to the no-go tool (section 5.3). Route figures then show habitat km as total / on track / off track, with off track as the headline.
 6. **Export:**
@@ -230,7 +234,12 @@ If `data/asab_tracks.geojson` doesn't exist yet, build and test the feature with
    - draw "test protected areas" (shown in amber, labelled clearly as test areas, never called Critical Habitat) and no-go areas;
    - **save and load them as GeoJSON**, so every tester gets the same areas;
    - import GeoJSON;
-   - uses the walking settings (sections 5.2 and 7.2).
+   - uses the walking settings (sections 5.2 and 7.2);
+   - **Update 6, warning boxes on Check route** (warnings, not blocks), so testers do not set up a test that cannot work:
+     - the route's start or end is within 25 m of a test area or no-go area: "Start is within 25 m of a test area: detours can't keep 25 m clear there. Move the point further away." ("End is …"; "Start and end are … Move the points further away." when both are near the same kind of area);
+     - a test area is under 15 m across at its narrowest: "Test area X is only N m across: phone GPS error is 5–10 m, so alerts will be unreliable. Draw areas at least 20–30 m across.";
+     - the route is shorter than 100 m: "Route is very short for a walking test (N m). Aim for 400–500 m.";
+   - **Update 6, test areas that look accidental:** when loading or saving layers, ask about each test area more than 1 km across (its longest dimension) or more than 5 km from the others: "Test area X looks accidental: it is N km across / N km from the others. Delete it?". OK deletes it; Cancel keeps it. When more than 3 areas look accidental (for example a real habitat file loaded as test areas), one question lists them and offers to delete them all.
 8. **Live mode** (section 7), including **recording the GPS track and exporting it as GPX**.
 9. **Replay mode:** play back an uploaded GPX at an adjustable speed through live mode, so alerts can be shown without driving.
 
@@ -344,6 +353,7 @@ Report each check's actual numbers.
    **Acceptance (Update 5):** follow-route scenarios include walker wobble of 1.5 m and 3 m on top of drifting GPS error. For every follow-route scenario: at most 1 of 20 runs with a false off-route alert, 0 false inside alerts, at most 1 false warning per walk on average. Deliberate approaches: warned before entering in 20 of 20.
 8. **The whole flow,** done once start to finish in Test area mode on a phone before Monday's testers arrive.
 9. **Mode switch (Update 5):** load practice route 1 in Al Dhafra mode and switch to Test area mode. Expect the question "Switching mode clears the current route. Continue?"; Cancel keeps the route and mode; OK clears the route, detours, check results and live display, and no "Checked: no test area crossed" result appears.
+10. **Test area guards (Update 6):** made-up cases in `tests/cases/u6_*`, each loaded on its own in Test area mode. The loop case gives a detour about 1.2 × the stretch it replaces (2.8 × before the fix). Each warning box appears on its own case (ends near, small area, short route). The accidental-areas file asks on load and on save (Cancel keeps, OK deletes). The long-detour case shows the "times longer" line in the detour list and in the review. The example test areas with the straight walk show no guard box.
 
 ---
 
@@ -355,6 +365,7 @@ Report each check's actual numbers.
 - open sky, away from tall buildings;
 - each test area at least about 20–30 m across (Update 4). Areas must be at least about 60 m apart if the route should pass between them; closer areas merge into one zone that the route goes around. With the 25 m planning margin, areas 50 m apart give zones that just touch;
 - a walk of about 400–500 m (Update 4);
+- start and end points at least 25 m from every test area and no-go area (Update 6): detours cannot keep 25 m clear of an area the route itself starts or ends next to;
 - areas visible on satellite (lawns, sand);
 - no cars, and permission to be there.
 
