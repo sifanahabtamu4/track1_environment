@@ -18,7 +18,7 @@
   const SPARSE_M = 50; // [ASSUMPTION] see DECISIONS.md
   const STORE = 'athar.v1';
   // [ASSUMPTION] default test field: 1.2 km x 1.2 km of open ground next to Dubai International Academic City. Drag it to your real site.
-  const FIELD_DEFAULT = { c: [55.4262, 25.1178], w: 1200, h: 1200 };
+  const FIELD_DEFAULT = { c: [55.4262, 25.1178], w: 1200, h: 1200, rot: 0 };
   const URLP = new URLSearchParams(location.search);
 
   // kinds of drawn things. habitat kinds are test areas (walking mode only); they are never real habitat.
@@ -40,7 +40,7 @@
     teamTracks: [], habitatData: null,
     route: null, analysis: null, decisions: {}, revised: null, athar: null, allAfter: null,
     option: 'athar', view: 'home', live: null,
-    tool: null, toolShape: {}, sel: null, routeEdit: false, fieldEdit: false, focus: null,
+    tool: null, toolShape: {}, toolSize: {}, sel: null, routeEdit: false, fieldEdit: false, focus: null,
     replaySpeed: { dhafra: 60, walking: 10 }, replayNoise: true, liveChoice: 'revised',
   };
   try {
@@ -52,6 +52,10 @@
     if (saved && saved.basemap) S.basemap = saved.basemap;
   } catch (e) { /* ignore broken storage */ }
   Object.keys(S.layers).forEach((m) => { if (!S.layers[m].dunes) S.layers[m].dunes = []; });
+  // every page load starts the test field fresh at its default place and angle; shapes drawn in it come along
+  { const old = Object.assign({ rot: 0 }, S.field), fresh = Object.assign({}, FIELD_DEFAULT);
+    if (old.c[0] !== fresh.c[0] || old.c[1] !== fresh.c[1] || (old.rot || 0) !== 0) { try { transformLayers(S.layers.walking, null, old, fresh); } catch (e) { /* keep shapes as they were */ } }
+    S.field = fresh; }
   if (URLP.get('map') === 'plain') S.basemap = 'plain';
   if (URLP.get('mode') === 'walking' || URLP.get('mode') === 'dhafra') S.mode = URLP.get('mode');
   const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({ mode: S.mode, layers: S.layers, settings: S.settings, field: S.field, basemap: URLP.get('map') === 'plain' ? undefined : S.basemap })); } catch (e) { /* storage full or blocked */ } };
@@ -192,6 +196,7 @@
     dunes: { renderer: svgR, color: '#7a4513', weight: 2, fillColor: 'url(#duneHatch)', fillOpacity: 1 },
     tracks: { renderer: svgR, color: '#d1d1d6', weight: 4, dashArray: '9 7', opacity: 0.95 },
   };
+  const HOVER = window.matchMedia('(hover: hover)').matches;
   function tipCard(img, title, text) {
     return `<div class="tipc">${img ? `<img src="${img}" alt="">` : `<div class="tipart"></div>`}<div><b>${esc(title)}</b><span>${esc(text)}</span></div></div>`;
   }
@@ -237,7 +242,7 @@
     if (!initial && S.route && !confirm('Switching mode clears the current route. Continue?')) { paintSeg(); return; }
     S.mode = mode;
     persist();
-    setTool(null); select(null); S.routeEdit = false; S.fieldEdit = false;
+    setTool(null); select(null); S.routeEdit = false; S.fieldEdit = false; renderInspector();
     document.body.classList.toggle('mode-dhafra', mode === 'dhafra');
     document.body.classList.toggle('mode-walking', mode === 'walking');
     paintSeg();
@@ -306,13 +311,13 @@
   }
   function clampToField(lonlat) {
     if (!test()) return lonlat;
-    const b = fieldBounds();
-    return [Math.min(b.getEast(), Math.max(b.getWest(), lonlat[0])), Math.min(b.getNorth(), Math.max(b.getSouth(), lonlat[1]))];
+    const [x, y] = toFieldLocal(S.field, lonlat), w = S.field.w / 2, h = S.field.h / 2;
+    return fromFieldLocal(S.field, Math.max(-w + 1, Math.min(w - 1, x)), Math.max(-h + 1, Math.min(h - 1, y)));
   }
   function placeStamp(kind, lonlat) {
-    if (test() && !fieldBounds().contains([lonlat[1], lonlat[0]])) { toast('Place it inside the test field (the white rectangle).'); lonlat = clampToField(lonlat); }
+    if (test() && !inField(lonlat)) { toast('Place it inside the test field (the white rectangle).'); lonlat = clampToField(lonlat); }
     const k = KINDS[kind];
-    const size = (!test() && k.sizeD) ? k.sizeD : k.size;
+    const size = S.toolSize[kind] || ((!test() && k.sizeD) ? k.sizeD : k.size);
     const shape = S.toolShape[kind] || k.shape;
     const sh = { shape: shape === 'poly' ? 'rect' : shape, c: [+lonlat[0].toFixed(7), +lonlat[1].toFixed(7)], w: size[0], h: size[1], rot: 0 };
     const f = featureFromShape(kind, sh);
@@ -332,7 +337,7 @@
         const isSel = S.sel && S.sel.list === list && S.sel.idx === i;
         const style = Object.assign({}, STY[list], isSel ? { weight: 3.5, color: '#111' } : {});
         const l = L.geoJSON(f, { style }).addTo(drawnLayer);
-        l.bindTooltip(() => tipCard(thumb(k.thumb), (f.properties && f.properties.name) || k.long, k.desc), { sticky: true, className: 'tip', direction: 'top', offset: [0, -10] });
+        if (HOVER) l.bindTooltip(() => tipCard(thumb(k.thumb), (f.properties && f.properties.name) || k.long, k.desc), { sticky: true, className: 'tip', direction: 'top', offset: [0, -10] });
         l.on('click', (e) => { if (S.tool || S.drawing) return; L.DomEvent.stop(e); select({ list, idx: i }); });
         const ctr = f.properties && f.properties.athar_shape ? f.properties.athar_shape.c : (window.turf ? turf.centroid(f).geometry.coordinates : null);
         if (ctr && thumb(k.thumb)) {
@@ -345,7 +350,7 @@
     (S.mode === 'dhafra' ? S.teamTracks : []).forEach((f) => L.geoJSON(f, { style: STY.tracks }).bindTooltip('Existing track (traced by the team)').addTo(drawnLayer));
     L_.tracks.forEach((f, i) => {
       const l = L.geoJSON(f, { style: STY.tracks }).addTo(drawnLayer);
-      l.bindTooltip(() => tipCard(thumb('track'), 'Existing track', 'Habitat on a track counts as low impact. No detour is suggested there.'), { sticky: true, className: 'tip' });
+      if (HOVER) l.bindTooltip(() => tipCard(thumb('track'), 'Existing track', 'Habitat on a track counts as low impact. No detour is suggested there.'), { sticky: true, className: 'tip' });
       l.on('click', (e) => { if (S.tool || S.drawing) return; L.DomEvent.stop(e); select({ list: 'tracks', idx: i }); });
     });
     renderEdit();
@@ -356,7 +361,7 @@
   // selection + handles
   function select(sel) {
     S.sel = sel;
-    if (sel) { S.routeEdit = false; S.fieldEdit = false; }
+    if (sel) { S.routeEdit = false; if (S.fieldEdit) { S.fieldEdit = false; renderField(); } }
     renderInspector();
     if (sel !== undefined) { renderLayers(); }
   }
@@ -383,15 +388,7 @@
       rt.on('drag', (e) => { const c = geo.toUTM(sh.c), p = geo.toUTM([e.latlng.lng, e.latlng.lat]); sh.rot = Math.round((Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI - 90) / 5) * 5; live(); rs.setLatLng(atLocal(sh, sh.w / 2, -sh.h / 2)); });
       rt.on('dragend', () => { place(); layersChanged(); });
     }
-    if (S.fieldEdit && test()) {
-      const b = fieldBounds();
-      const mv = handle(b.getCenter(), 'move');
-      const rs = handle(b.getNorthEast(), 'maximize-2', 'small');
-      mv.on('drag', (e) => { S.field.c = [+e.latlng.lng.toFixed(6), +e.latlng.lat.toFixed(6)]; renderField(true); rs.setLatLng(fieldBounds().getNorthEast()); });
-      mv.on('dragend', () => { persist(); renderField(); scene3d(); if (S.view === 'home') renderHome(); });
-      rs.on('drag', (e) => { const c = geo.toUTM(S.field.c), p = geo.toUTM([e.latlng.lng, e.latlng.lat]); S.field.w = Math.min(2000, Math.max(100, Math.round(Math.abs(p[0] - c[0]) * 2))); S.field.h = Math.min(2000, Math.max(100, Math.round(Math.abs(p[1] - c[1]) * 2))); renderField(true); });
-      rs.on('dragend', () => { persist(); renderField(); scene3d(); if (S.view === 'home') renderHome(); });
-    }
+    if (S.fieldEdit && test()) { fieldHandles(); renderInspector(); }
     if (S.routeEdit && S.route) {
       S.route.parts.forEach((pts, pi) => {
         if (pts.length > 300) return;
@@ -419,17 +416,33 @@
   }
   function renderInspector() {
     const el = $('inspector'), f = selFeature();
+    if (S.fieldEdit && test() && !f) { renderFieldBar(el); return; }
     if (!f) { el.hidden = true; return; }
     const list = S.sel.list, kind = list === 'tracks' ? null : LIST_KIND(f, list), k = kind ? KINDS[kind] : null;
     const sh = f.properties && f.properties.athar_shape;
     const title = (f.properties && f.properties.name) || (k ? k.long : 'Existing track');
     let h = `<div class="what">${k && thumb(k.thumb) ? `<img src="${thumb(k.thumb)}" alt="">` : icon(list === 'tracks' ? 'milestone' : 'square')}<div>${esc(title)}<small class="num">${sh ? `${sh.w} × ${sh.h} m${sh.rot ? ' · ' + sh.rot + '°' : ''}` : (k ? k.name : 'Track')}</small></div></div>`;
     if (sh) h += '<div class="shapes">' + [['rect', 'square'], ['tri', 'triangle'], ['circle', 'circle']].map(([s, ic]) => `<button type="button" data-shape="${s}" class="${sh.shape === s ? 'on' : ''}" aria-label="${s === 'rect' ? 'Rectangle' : s === 'tri' ? 'Triangle' : 'Circle'}">${icon(ic)}</button>`).join('') + '</div><div class="div"></div>';
+    const rng = test() ? [10, 150, 2] : [50, 3000, 50];
+    if (sh) h += `<label class="size"><span>Size</span><input type="range" min="${rng[0]}" max="${rng[1]}" step="${rng[2]}" value="${Math.max(sh.w, sh.h)}" aria-label="Size in metres"><b class="num" data-sz>${Math.max(sh.w, sh.h)} m</b></label><div class="div"></div>`;
     if (sh) h += `<button type="button" class="icon-btn" data-act="dup" aria-label="Duplicate">${icon('copy')}</button>`;
     h += `<button type="button" class="icon-btn" data-act="del" aria-label="Delete" style="color:#c8323a">${icon('trash-2')}</button>`;
     h += `<button type="button" class="icon-btn" data-act="done" aria-label="Done">${icon('check')}</button>`;
     el.innerHTML = h; el.hidden = false;
     el.querySelectorAll('[data-shape]').forEach((b) => b.addEventListener('click', () => { sh.shape = b.dataset.shape; f.geometry.coordinates = [shapeRing(sh)]; S.toolShape[kind] = sh.shape; layersChanged(); renderInspector(); }));
+    const slider = el.querySelector('.size input');
+    if (slider) {
+      const poly = () => drawnLayer.getLayers().map((g) => g.getLayers()[0]).find((q) => q && q.feature === f);
+      slider.addEventListener('input', () => {
+        const v = Number(slider.value), big = Math.max(sh.w, sh.h) || 1, k2 = v / big;
+        sh.w = Math.max(rng[0] / 2, Math.round(sh.w * k2)); sh.h = Math.max(rng[0] / 2, Math.round(sh.h * k2));
+        f.geometry.coordinates = [shapeRing(sh)];
+        const q = poly(); if (q) q.setLatLngs(f.geometry.coordinates[0].map((c) => [c[1], c[0]]));
+        el.querySelector('[data-sz]').textContent = Math.max(sh.w, sh.h) + ' m';
+        S.toolSize[kind] = [sh.w, sh.h];
+      });
+      slider.addEventListener('change', () => { renderEdit(); layersChanged(); });
+    }
     const act = (a) => el.querySelector(`[data-act=${a}]`);
     if (act('dup')) act('dup').addEventListener('click', () => {
       const nsh = Object.assign({}, sh), c = geo.toUTM(sh.c), p = geo.toLonLat([c[0] + sh.w * 0.8, c[1] - sh.h * 0.8]);
@@ -441,19 +454,35 @@
   }
 
   // ------------------------------------------------------------------ test field
-  function fieldBounds() {
-    const c = geo.toUTM(S.field.c), a = geo.toLonLat([c[0] - S.field.w / 2, c[1] - S.field.h / 2]), b = geo.toLonLat([c[0] + S.field.w / 2, c[1] + S.field.h / 2]);
-    return L.latLngBounds([a[1], a[0]], [b[1], b[0]]);
+  // carry every Test-field shape, track and the route from field `from` to field `to` (same place and angle relative to the field)
+  function norm(a) { let r = ((a % 360) + 360) % 360; if (r > 180) r -= 360; return Math.round(r); }
+  function transformLayers(layers, route, from, to) {
+    const mv = (p) => { const [x, y] = toFieldLocal(from, p); return fromFieldLocal(to, x, y); };
+    const dRot = (to.rot || 0) - (from.rot || 0);
+    const mvGeom = (g) => { if (g.type === 'Point') g.coordinates = mv(g.coordinates); else if (g.type === 'LineString') g.coordinates = g.coordinates.map(mv); else if (g.type === 'Polygon') g.coordinates = g.coordinates.map((r) => r.map(mv)); else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map((pp) => pp.map((r) => r.map(mv))); else if (g.type === 'MultiLineString') g.coordinates = g.coordinates.map((l) => l.map(mv)); };
+    [].concat(layers.testAreas || [], layers.nogo || [], layers.dunes || [], layers.tracks || [], layers.markers || []).forEach((f) => {
+      const sh = f.properties && f.properties.athar_shape;
+      if (sh) { sh.c = mv(sh.c); sh.rot = norm((sh.rot || 0) + dRot); f.geometry.coordinates = [shapeRing(sh)]; }
+      else if (f.geometry) mvGeom(f.geometry);
+    });
+    if (route) route.parts = route.parts.map((pts) => pts.map(mv));
   }
-  function fieldCorners() { const b = fieldBounds(); return { A: b.getSouthWest(), B: b.getSouthEast(), C: b.getNorthEast(), D: b.getNorthWest() }; }
+  // the field is a rectangle (w x h metres) centred at c and turned by rot degrees (anticlockwise, 0 = A-B along east)
+  function fromFieldLocal(F, x, y) { const c = geo.toUTM(F.c), r = (F.rot || 0) * Math.PI / 180, q = geo.toLonLat([c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)]); return [+q[0].toFixed(7), +q[1].toFixed(7)]; }
+  function toFieldLocal(F, lonlat) { const c = geo.toUTM(F.c), p = geo.toUTM(lonlat), r = -(F.rot || 0) * Math.PI / 180, dx = p[0] - c[0], dy = p[1] - c[1]; return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)]; }
+  function fieldRing() { const w = S.field.w / 2, h = S.field.h / 2; return [[-w, -h], [w, -h], [w, h], [-w, h], [-w, -h]].map(([x, y]) => fromFieldLocal(S.field, x, y)); }
+  function fieldBounds() { return L.latLngBounds(fieldRing().map((p) => [p[1], p[0]])); } // box around the turned field, for fitting the view
+  function fieldCorners() { const r = fieldRing(), ll = (p) => L.latLng(p[1], p[0]); return { A: ll(r[0]), B: ll(r[1]), C: ll(r[2]), D: ll(r[3]) }; }
+  function inField(lonlat) { const [x, y] = toFieldLocal(S.field, lonlat); return Math.abs(x) <= S.field.w / 2 && Math.abs(y) <= S.field.h / 2; }
   function renderField(fast) {
     fieldLayer.clearLayers();
     if (!test()) return;
-    const b = fieldBounds();
-    L.rectangle(b, { renderer: svgR, color: '#ffffff', weight: 2.5, dashArray: '10 8', fillColor: '#ffffff', fillOpacity: 0.07, interactive: !fast })
-      .bindTooltip(() => tipCard(thumb('field'), 'Test field', `${(S.field.w / 1000).toFixed(2)} × ${(S.field.h / 1000).toFixed(2)} km · place shapes inside it`), { sticky: true, className: 'tip' })
-      .on('click', (e) => { if (S.tool || S.drawing) return; L.DomEvent.stop(e); select(null); S.fieldEdit = true; renderEdit(); toast('Drag the centre to move the field, the corner to resize it.'); })
+    const editing = S.fieldEdit;
+    const poly = L.polygon(fieldRing().map((p) => [p[1], p[0]]), { renderer: svgR, color: editing ? '#1a73e8' : '#ffffff', weight: editing ? 3.5 : 2.5, dashArray: editing ? null : '10 8', fillColor: editing ? '#1a73e8' : '#ffffff', fillOpacity: editing ? 0.1 : 0.07, interactive: !fast, className: editing ? 'field-edit field-' + (S.fieldMode || 'move') : '' })
+      .on('click', (e) => { if (S.tool || S.drawing) return; L.DomEvent.stop(e); if (!S.fieldEdit) openFieldTools('move'); })
       .addTo(fieldLayer);
+    if (!editing && HOVER) poly.bindTooltip(() => tipCard(thumb('field'), 'Test field', `${(S.field.w / 1000).toFixed(2)} × ${(S.field.h / 1000).toFixed(2)} km · tap to move, rotate or resize`), { sticky: true, className: 'tip' });
+    else if (!fast) bindFieldDrag(poly);
     const cs = fieldCorners();
     Object.entries(cs).forEach(([k, ll]) => L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'hdl-wrap', html: `<div class="corner">${k}</div>` }) }).addTo(fieldLayer));
   }
@@ -475,7 +504,8 @@
     el.innerHTML = keys.map((k, i) => {
       const t = TOOLS[k];
       const sep = (k === 'shrub' || (k === 'nogo' && !test()) || k === 'track') && i > 0 ? '<span class="pal-sep"></span>' : '';
-      return sep + `<button type="button" class="tool ${S.tool === k ? 'on' : ''}" data-tool="${k}" aria-pressed="${S.tool === k}"><span class="art">${t.thumb && thumb(t.thumb) ? `<img src="${thumb(t.thumb)}" alt="" draggable="false">` : icon(t.ic)}</span>${SW[k] ? `<span class="sw" style="background:${SW[k]}"></span>` : ''}${t.name}</button>`;
+      const isOn = S.tool === k || (k === 'field' && S.fieldEdit);
+      return sep + `<button type="button" class="tool ${isOn ? 'on' : ''}" data-tool="${k}" aria-pressed="${isOn}"><span class="art">${t.thumb && thumb(t.thumb) ? `<img src="${thumb(t.thumb)}" alt="" draggable="false">` : icon(t.ic)}</span>${SW[k] ? `<span class="sw" style="background:${SW[k]}"></span>` : ''}${t.name}</button>`;
     }).join('');
     el.querySelectorAll('.tool').forEach(bindTool);
   }
@@ -516,10 +546,124 @@
     btn.addEventListener('pointercancel', (e) => end(e, true));
     btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (t.action) fieldAction(); else setTool(S.tool === k ? null : k); } });
   }
-  function fieldAction() {
-    select(null); setTool(null);
-    S.fieldEdit = !S.fieldEdit; renderEdit();
-    if (S.fieldEdit) { fitTo(fieldBounds().pad(0.1)); toast('Drag the centre handle to move the test field, the corner to resize it.'); }
+  function fieldAction() { if (S.fieldEdit) closeFieldTools(); else openFieldTools('move', true); }
+
+  // ------------------------------------------------------------------ test field tools: Move, Rotate, Resize
+  const FIELD_HINT = {
+    move: 'Drag the field to move it. Shapes and the route move with it.',
+    rotate: 'Drag anywhere on the field to turn it, or tap −15° / +15°.',
+    resize: 'Drag a white handle: the corner changes both sides, the edges change one.',
+  };
+  function openFieldTools(mode, fit) {
+    select(null); setTool(null); S.routeEdit = false;
+    S.fieldEdit = true; S.fieldMode = mode || 'move';
+    renderField(); renderEdit(); renderPalette();
+    if (fit) fitTo(fieldBounds().pad(0.12));
+    toast(FIELD_HINT[S.fieldMode], 4500);
+  }
+  function closeFieldTools() {
+    S.fieldEdit = false; renderField(); renderEdit(); renderPalette(); renderInspector();
+    if (S.view === 'home') renderHome();
+  }
+  function setFieldMode(m) { S.fieldMode = m; renderField(); renderEdit(); toast(FIELD_HINT[m], 4500); }
+  function renderFieldBar(el) {
+    const F = S.field, m = S.fieldMode || 'move';
+    const modes = [['move', 'move', 'Move'], ['rotate', 'rotate-cw', 'Rotate'], ['resize', 'maximize-2', 'Resize']];
+    let h = `<div class="what">${thumb('field') ? `<img src="${thumb('field')}" alt="">` : icon('square-dashed')}<div>Test field<small class="num">${(F.w / 1000).toFixed(2)} × ${(F.h / 1000).toFixed(2)} km · ${Math.round(F.rot || 0)}°</small></div></div>`;
+    h += '<div class="modes">' + modes.map(([k, ic, n]) => `<button type="button" data-fm="${k}" class="${m === k ? 'on' : ''}" aria-pressed="${m === k}">${icon(ic)}<span>${n}</span></button>`).join('') + '</div>';
+    if (m === 'rotate') h += `<button type="button" class="pill" data-fa="l">−15°</button><button type="button" class="pill" data-fa="r">+15°</button>`;
+    h += '<div class="div"></div>';
+    h += `<button type="button" class="pill" data-fa="here" title="Move the field to the middle of the map">${icon('crosshair')}<span>Here</span></button>`;
+    h += `<button type="button" class="pill" data-fa="reset" title="Back to the start position, size and angle">${icon('undo-2')}<span>Reset</span></button>`;
+    h += `<button type="button" class="pill strong" data-fa="done">${icon('check')}<span>Done</span></button>`;
+    el.innerHTML = h; el.hidden = false;
+    el.querySelectorAll('[data-fm]').forEach((b) => b.addEventListener('click', () => setFieldMode(b.dataset.fm)));
+    const on = (a, fn) => { const b = el.querySelector(`[data-fa=${a}]`); if (b) b.addEventListener('click', fn); };
+    on('l', () => setField({ rot: norm((F.rot || 0) - 15) }, true));
+    on('r', () => setField({ rot: norm((F.rot || 0) + 15) }, true));
+    on('here', () => { const c = map.getCenter(); setField({ c: [+c.lng.toFixed(6), +c.lat.toFixed(6)] }, true); });
+    on('reset', () => { setField({ c: FIELD_DEFAULT.c.slice(), rot: 0, w: FIELD_DEFAULT.w, h: FIELD_DEFAULT.h }, true); fitTo(fieldBounds().pad(0.12)); });
+    on('done', closeFieldTools);
+  }
+  // apply a new field position / angle / size; shapes, tracks and the route move and turn with it
+  function setField(next, commit, base) {
+    if (commit && !base && S.analysis && Object.keys(next).length) clearAnalysis();
+    const from = base ? base.field : Object.assign({ rot: 0 }, S.field);
+    const to = Object.assign({}, from, next);
+    if (base) { S.layers.walking = JSON.parse(base.layers); S.route = base.route ? JSON.parse(base.route) : null; }
+    transformLayers(S.layers.walking, S.route, from, to);
+    S.field = to;
+    renderField(!commit); renderLayers(); drawRouteBase(); renderInspector();
+    if (commit) {
+      if (S.route) { S.route.times = S.route.parts.map((p) => p.map(() => null)); S.route.format = 'drawn'; }
+      persist(); renderEdit(); scene3d(); layersChanged(true);
+      if (S.view === 'home') renderHome();
+    }
+  }
+  // drag on the field itself: Move = slide it, Rotate = turn it about its centre
+  function bindFieldDrag(poly) {
+    const path = poly.getElement && poly.getElement(); if (!path) return;
+    path.addEventListener('pointerdown', (e) => {
+      if (!S.fieldEdit || S.fieldMode === 'resize' || e.button > 0) return;
+      e.stopPropagation(); e.preventDefault();
+      map.dragging.disable();
+      const start = map.mouseEventToLatLng(e), base = { field: Object.assign({ rot: 0 }, S.field), layers: JSON.stringify(S.layers.walking), route: S.route ? JSON.stringify(S.route) : null };
+      if (S.analysis) clearAnalysis();
+      const c0 = geo.toUTM(base.field.c), p0 = geo.toUTM([start.lng, start.lat]), a0 = Math.atan2(p0[1] - c0[1], p0[0] - c0[0]);
+      let moved = false, raf = 0, last = null;
+      const step = () => {
+        raf = 0; if (!last) return;
+        const ll = map.mouseEventToLatLng(last);
+        if (S.fieldMode === 'rotate') {
+          const p = geo.toUTM([ll.lng, ll.lat]), a = Math.atan2(p[1] - c0[1], p[0] - c0[0]);
+          setField({ rot: norm((base.field.rot || 0) + (a - a0) * 180 / Math.PI) }, false, base);
+        } else {
+          const p = geo.toUTM([ll.lng, ll.lat]), q = geo.toLonLat([c0[0] + p[0] - p0[0], c0[1] + p[1] - p0[1]]);
+          setField({ c: [+q[0].toFixed(6), +q[1].toFixed(6)] }, false, base);
+        }
+      };
+      const mv = (ev) => { if (ev.pointerId !== e.pointerId) return; moved = true; last = ev; if (!raf) raf = requestAnimationFrame(step); };
+      const up = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (raf) { cancelAnimationFrame(raf); step(); }
+        map.dragging.enable(); S.fieldDragEnd = Date.now();
+        if (moved) setField({}, true); else renderField();
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
+  // handles: Move = centre, Rotate = a knob above the top edge, Resize = corner + two edges
+  function fieldHandles() {
+    const F = S.field, m = S.fieldMode || 'move';
+    const at = (x, y) => { const q = fromFieldLocal(F, x, y); return [q[1], q[0]]; };
+    let base = null;
+    const grab = () => { base = { field: Object.assign({ rot: 0 }, S.field), layers: JSON.stringify(S.layers.walking), route: S.route ? JSON.stringify(S.route) : null }; if (S.analysis) clearAnalysis(); };
+    if (m === 'move') {
+      const h = handle(at(0, 0), 'move', 'big');
+      h.on('dragstart', grab);
+      h.on('drag', (e) => setField({ c: [+e.latlng.lng.toFixed(6), +e.latlng.lat.toFixed(6)] }, false, base));
+      h.on('dragend', () => { S.fieldDragEnd = Date.now(); setField({}, true); });
+    }
+    if (m === 'rotate') {
+      const off = F.h / 2 + Math.max(40, F.h * 0.12);
+      L.polyline([at(0, F.h / 2), at(0, off)], { color: '#1a73e8', weight: 2, dashArray: '4 4', interactive: false }).addTo(editLayer);
+      const h = handle(at(0, off), 'rotate-cw', 'big');
+      h.on('dragstart', grab);
+      h.on('drag', (e) => { const c = geo.toUTM(base.field.c), p = geo.toUTM([e.latlng.lng, e.latlng.lat]); setField({ rot: norm(Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI - 90) }, false, base); });
+      h.on('dragend', () => { S.fieldDragEnd = Date.now(); setField({}, true); });
+    }
+    if (m === 'resize') {
+      const sizeTo = (e, which) => {
+        const [x, y] = toFieldLocal(base.field, [e.latlng.lng, e.latlng.lat]), cl = (v) => Math.min(2000, Math.max(100, Math.round(Math.abs(v) * 2)));
+        const next = {}; if (which !== 'h') next.w = cl(x); if (which !== 'w') next.h = cl(y);
+        S.field = Object.assign({}, base.field, next); renderField(true); renderInspector();
+      };
+      [['both', F.w / 2, F.h / 2, 'maximize-2'], ['w', F.w / 2, 0, 'move-horizontal'], ['h', 0, F.h / 2, 'move-vertical']].forEach(([which, x, y, ic]) => {
+        const h = handle(at(x, y), ic, which === 'both' ? 'big' : '');
+        h.on('dragstart', grab); h.on('drag', (e) => sizeTo(e, which)); h.on('dragend', () => { S.fieldDragEnd = Date.now(); persist(); renderField(); renderEdit(); scene3d(); layersChanged(true); if (S.view === 'home') renderHome(); });
+      });
+    }
   }
   const HINT = {
     route: 'Tap points from start to end, in any direction. Double-tap to finish.',
@@ -530,12 +674,12 @@
     if (S.drawing) cancelDraw();
     S.tool = k;
     document.body.classList.toggle('placing', !!k);
-    if (k) { select(null); S.fieldEdit = false; S.routeEdit = false; renderEdit(); }
+    if (k) { select(null); if (S.fieldEdit) { S.fieldEdit = false; renderField(); renderInspector(); } S.routeEdit = false; renderEdit(); }
     const t = k && TOOLS[k];
     if (t && t.draw) startDraw(t.draw);
     else if (t && t.stamp) {
-      $('toolhintText').textContent = `Tap the map to place ${KINDS[k].name.toLowerCase()}. Tap again for more.`;
-      $('toolUndo').hidden = true; $('toolhint').hidden = false;
+      hintOnce(k, `Tap the map to place ${KINDS[k].name.toLowerCase()}. Tap again for more.`);
+      $('toolhintText').textContent = KINDS[k].name; $('toolUndo').hidden = true; $('toolhint').hidden = false;
     } else $('toolhint').hidden = !S.drawing;
     renderPalette();
   }
@@ -543,12 +687,20 @@
 
   // drawing (route, track, free outline)
   const draw = { kind: null, pts: [] };
+  // each instruction shows once (per browser), as a message that fades; the bar keeps only Undo and Done
+  function hintOnce(key, text) {
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem('athar.hints') || '{}'); } catch (e) { /* ignore */ }
+    if (seen[key]) return;
+    seen[key] = 1; try { localStorage.setItem('athar.hints', JSON.stringify(seen)); } catch (e) { /* ignore */ }
+    toast(text, 4500);
+  }
   function startDraw(kind) {
     if (S.live) return;
     draw.kind = kind; draw.pts = []; S.drawing = true;
     document.body.classList.add('drawing');
     map.doubleClickZoom.disable();
-    $('toolhintText').textContent = HINT[kind]; $('toolUndo').hidden = false; $('toolhint').hidden = false;
+    hintOnce(kind, HINT[kind]);
+    $('toolhintText').textContent = kind === 'route' ? 'Route' : kind === 'track' ? 'Track' : 'Outline'; $('toolUndo').hidden = false; $('toolhint').hidden = false;
     if (!isDesk()) setDetent(0);
   }
   function cancelDraw() {
@@ -572,7 +724,8 @@
     if (S.live) return;
     if (S.drawing) { draw.pts.push([+e.latlng.lng.toFixed(7), +e.latlng.lat.toFixed(7)]); redrawTemp(); return; }
     if (S.tool && TOOLS[S.tool].stamp) { placeStamp(S.tool, [e.latlng.lng, e.latlng.lat]); return; }
-    if (S.sel || S.fieldEdit || S.routeEdit) { S.fieldEdit = false; S.routeEdit = false; select(null); renderEdit(); if (S.view === 'home') renderHome(); }
+    if (S.fieldEdit) { if (Date.now() - (S.fieldDragEnd || 0) > 450) closeFieldTools(); return; }
+    if (S.sel || S.routeEdit) { S.routeEdit = false; select(null); renderEdit(); if (S.view === 'home') renderHome(); }
   });
   map.on('dblclick', () => {
     if (!S.drawing) return;
@@ -933,11 +1086,11 @@
     // a file saved from a test field brings its field back; otherwise the field moves to fit the shapes
     const all = [].concat(L_.testAreas || [], L_.nogo, L_.dunes, L_.tracks);
     if (test()) {
-      if (data.athar && data.athar.field && Array.isArray(data.athar.field.c)) S.field = data.athar.field;
+      if (data.athar && data.athar.field && Array.isArray(data.athar.field.c)) S.field = Object.assign({ rot: 0 }, data.athar.field);
       else if (all.length && window.turf) {
         const bb = turf.bbox({ type: 'FeatureCollection', features: all }), c = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2];
         const a = geo.toUTM([bb[0], bb[1]]), b = geo.toUTM([bb[2], bb[3]]);
-        S.field = { c: [+c[0].toFixed(6), +c[1].toFixed(6)], w: Math.min(2000, Math.max(300, Math.round((b[0] - a[0]) * 1.4 + 120))), h: Math.min(2000, Math.max(300, Math.round((b[1] - a[1]) * 1.4 + 120))) };
+        S.field = { rot: 0, c: [+c[0].toFixed(6), +c[1].toFixed(6)], w: Math.min(2000, Math.max(300, Math.round((b[0] - a[0]) * 1.4 + 120))), h: Math.min(2000, Math.max(300, Math.round((b[1] - a[1]) * 1.4 + 120))) };
       }
       renderField();
     }
@@ -973,7 +1126,7 @@
     if (v === 'export') renderExport();
     if (v === 'trip') renderTrip();
     renderPalette();
-    if (!isDesk()) setDetent(v === 'trip' ? 0 : v === 'home' && !S.route ? 1 : 1);
+    if (!isDesk()) setDetent(v === 'start' || v === 'export' ? 1 : 0);
     $('sheetBody').scrollTop = 0;
   }
   $('backBtn').addEventListener('click', () => showView(S.analysis ? 'route' : 'home'));
@@ -1037,7 +1190,7 @@
     h += `<div class="sec">On the map<span class="grow"></span><button type="button" data-a="save">${icon('save', 'ic')}</button><button type="button" data-a="load">Load</button>${t ? '<button type="button" data-a="example">Example</button>' : ''}<button type="button" data-a="clear" style="color:#c8323a">Clear</button></div>`;
     h += layerRows();
     h += `<p class="small" style="margin:8px 2px 0">${t ? 'Drag Shrubs, No-go or Dunes from the palette onto the field, or tap a tool and then tap the map. Tap a shape to move, resize, rotate, change or delete it.' : 'Tap No-go, Dunes or Track in the palette, then tap the map. Tap a shape to edit it.'}</p>`;
-    if (t) h += `<div class="sec">Test field</div><div class="row"><button type="button" class="btn small" data-a="fieldhere">${icon('crosshair')} Move field here</button><button type="button" class="btn small" data-a="fieldgo">${icon('scan')} Show field</button></div><p class="small" style="margin:6px 2px">${(S.field.w / 1000).toFixed(2)} × ${(S.field.h / 1000).toFixed(2)} km = ${(S.field.w * S.field.h / 1e6).toFixed(2)} km². Tap its edge to move or resize it. Tap Locate me (top right) to find where you are, then Move field here.</p>`;
+    if (t) h += `<div class="sec">Test field</div><div class="row"><button type="button" class="btn small" data-a="fieldhere">${icon('crosshair')} Move field here</button><button type="button" class="btn small" data-a="fieldtools">${icon('rotate-cw')} Move or rotate</button><button type="button" class="btn small" data-a="fieldgo">${icon('scan')} Show</button></div><p class="small" style="margin:6px 2px">${(S.field.w / 1000).toFixed(2)} × ${(S.field.h / 1000).toFixed(2)} km = ${(S.field.w * S.field.h / 1e6).toFixed(2)} km², turned ${Math.round(S.field.rot || 0)}°. Tap <b>Field</b> in the palette (or the field itself) to move, rotate or resize it. It goes back to its start place each time the page reloads.</p>`;
     h += settingsHtml();
     h += `<p class="small" style="margin-top:14px">${t ? 'Site rules: areas at least 20–30 m across and 60 m apart; start and end at least 30 m from every area.' : esc(EAD_CREDIT)}</p>`;
     $('sheetBody').innerHTML = h;
@@ -1052,6 +1205,7 @@
     on('save', saveLayers); on('load', () => $('layersFile').click()); on('example', loadExample); on('clear', clearLayers);
     on('fieldhere', () => { const c = map.getCenter(); moveSetup([c.lng, c.lat]); renderHome(); });
     on('fieldgo', () => fitTo(fieldBounds().pad(0.08)));
+    on('fieldtools', () => openFieldTools('move', true));
   }
 
   // route strip: the whole route as one bar, red where it is inside habitat, numbered detours above
@@ -1465,7 +1619,7 @@
     if (!replay && !window.isSecureContext) { showError('GPS needs HTTPS. Open the app from its GitHub Pages (https://) link.'); return; }
     if (!replay && !navigator.geolocation) { showError('This browser has no GPS access.'); return; }
     unlockAudio();
-    setTool(null); select(null); S.routeEdit = false; S.fieldEdit = false; renderEdit(); map.closePopup();
+    setTool(null); select(null); S.routeEdit = false; if (S.fieldEdit) { S.fieldEdit = false; renderField(); renderInspector(); } renderEdit(); map.closePopup();
     if (!replay) await keepAwake();
     stopLocate();
     await rpc('liveStart', { parts });
@@ -1719,7 +1873,7 @@
   $('modeSeg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.mode !== S.mode) setMode(b.dataset.mode); }));
   window.addEventListener('resize', paintSeg);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (S.drawing) cancelDraw(), setTool(null); else if (S.tool) setTool(null); else if (S.sel) select(null); }
+    if (e.key === 'Escape') { if (S.drawing) cancelDraw(), setTool(null); else if (S.tool) setTool(null); else if (S.sel) select(null); else if (S.fieldEdit) closeFieldTools(); }
     if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { S.layers[S.mode][S.sel.list].splice(S.sel.idx, 1); select(null); layersChanged(); }
   });
 
@@ -1771,19 +1925,10 @@
     if (d < Math.max(S.field.w, S.field.h) / 2) return;
     toastAction(`You are ${d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'} from the test field.`, 'Move test field here', () => { moveSetup([me.last[1], me.last[0]]); fitTo(fieldBounds().pad(0.05)); });
   }
-  // move the test field and everything drawn in it (shapes, tracks, route) by the same distance
+  // move the test field and everything drawn in it (shapes, tracks, route) to a new centre, keeping the layout
   function moveSetup(lonlat) {
-    const a = geo.toUTM(S.field.c), b = geo.toUTM(lonlat), dx = b[0] - a[0], dy = b[1] - a[1];
-    const mv = (p) => { const u = geo.toUTM(p), q = geo.toLonLat([u[0] + dx, u[1] + dy]); return [+q[0].toFixed(7), +q[1].toFixed(7)]; };
-    const mvGeom = (g) => { if (g.type === 'Point') g.coordinates = mv(g.coordinates); else if (g.type === 'LineString') g.coordinates = g.coordinates.map(mv); else if (g.type === 'Polygon') g.coordinates = g.coordinates.map((r) => r.map(mv)); else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map((pp) => pp.map((r) => r.map(mv))); else if (g.type === 'MultiLineString') g.coordinates = g.coordinates.map((l) => l.map(mv)); };
-    const L_ = S.layers.walking;
-    [].concat(L_.testAreas, L_.nogo, L_.dunes || [], L_.tracks, L_.markers || []).forEach((f) => {
-      if (f.properties && f.properties.athar_shape) { f.properties.athar_shape.c = mv(f.properties.athar_shape.c); f.geometry.coordinates = [shapeRing(f.properties.athar_shape)]; }
-      else if (f.geometry) mvGeom(f.geometry);
-    });
-    S.field.c = [+lonlat[0].toFixed(6), +lonlat[1].toFixed(6)];
-    if (S.route) { S.route.parts = S.route.parts.map((pts) => pts.map(mv)); S.route.times = S.route.parts.map((p) => p.map(() => null)); clearAnalysis(); }
-    renderField(); layersChanged(true);
+    if (S.analysis) clearAnalysis();
+    setField({ c: [+lonlat[0].toFixed(6), +lonlat[1].toFixed(6)] }, true);
     toast('Test field, shapes and route moved.');
   }
   function toastAction(text, label, fn) {
@@ -1820,7 +1965,7 @@
   // ------------------------------------------------------------------ bottom sheet (phones): drag with momentum, three heights
   const sheet = $('sheet');
   let detent = 1;
-  const detentsY = () => { const H = sheet.offsetHeight; return [H - 168, Math.round(H * 0.46), 0]; };
+  const detentsY = () => { const H = sheet.offsetHeight; return [H - 124, Math.round(H * 0.5), 0]; };
   function sheetVisible() { if (isDesk()) return 0; const y = detentsY()[detent]; return sheet.offsetHeight - y; }
   function applySheet(y) {
     sheet.style.setProperty('--sheet-y', y + 'px');
@@ -1873,7 +2018,7 @@
     const L_ = S.layers[S.mode];
     let center, half;
     const st = S.analysis && S.focus ? S.analysis.stretches.find((s) => s.id === S.focus) : null;
-    if (test()) { center = S.field.c; half = Math.max(S.field.w, S.field.h) / 2 * 1.04; }
+    if (test()) { center = S.field.c; const r = Math.abs((S.field.rot || 0) * Math.PI / 180); half = Math.max(Math.abs(S.field.w * Math.cos(r)) + Math.abs(S.field.h * Math.sin(r)), Math.abs(S.field.w * Math.sin(r)) + Math.abs(S.field.h * Math.cos(r))) / 2 * 1.04; }
     else if (st) { const b = L.latLngBounds(LL(st.sectionLL.concat(st.detourLL || []))); const c = b.getCenter(); center = [c.lng, c.lat]; half = Math.max(500, Math.min(2500, b.getNorthEast().distanceTo(b.getSouthWest()) * 0.75)); }
     else if (S.route) { const b = L.latLngBounds(DEMO_BOX); const rb = L.latLngBounds(S.route.parts.flat().map((p) => [p[1], p[0]])); const use = S.mode === 'dhafra' && rb.intersects(b) ? b : rb; const c = use.getCenter(); center = [c.lng, c.lat]; half = Math.min(3000, use.getNorthEast().distanceTo(use.getSouthWest()) / 2.4); }
     else { const c = map.getCenter(); center = [c.lng, c.lat]; half = 1500; }
@@ -1888,7 +2033,7 @@
       habitat, nogo: L_.nogo.flatMap(ringOf), dunes: (L_.dunes || []).flatMap(ringOf), tracks: (S.mode === 'dhafra' ? S.teamTracks : []).concat(L_.tracks).map((f) => f.geometry.coordinates),
       orig: S.route ? lines(S.route.parts) : [], athar: S.athar && S.analysis && S.analysis.stretches.some((s) => s.status === 'suggested') ? lines(S.athar.parts) : [],
       red: S.analysis ? S.analysis.parts.flatMap((p) => p.redOff) : [], option: S.option,
-      field: test() ? (() => { const b = fieldBounds(); return [[b.getWest(), b.getSouth()], [b.getEast(), b.getSouth()], [b.getEast(), b.getNorth()], [b.getWest(), b.getNorth()], [b.getWest(), b.getSouth()]]; })() : null,
+      field: test() ? fieldRing() : null,
       title: test() ? 'Test field' : st ? `Detour ${st.id}` : S.route ? 'Crossing zone north of Asab' : 'Al Dhafra',
     };
   }
@@ -1904,7 +2049,7 @@
     renderPalette(); renderLayers(); renderInspector();
     if (!$('card3d').hidden) { window.Athar.view3d.mount($('view3d')); scene3d(); }
   });
-  window.AtharApp = { locate, moveSetup, sceneSpec, state: S, map, show3d, setDetent, chooseOption, focusDetour, decide, openDetourPop, setTool, placeStamp, routeFromField, fitTo, fieldBounds };
+  window.AtharApp = { locate, moveSetup, setField, openFieldTools, inField, sceneSpec, state: S, map, show3d, setDetent, chooseOption, focusDetour, decide, openDetourPop, setTool, placeStamp, routeFromField, fitTo, fieldBounds };
 
   // ------------------------------------------------------------------ start
   setBasemap(S.basemap, true);
