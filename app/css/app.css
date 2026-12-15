@@ -80,6 +80,21 @@ button { cursor: pointer; }
 .hdl { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.35); display: grid; place-items: center; transform: translate(-50%, -50%); touch-action: none; }
 .hdl .ic { width: 14px; height: 14px; stroke-width: 2.4; }
 .hdl.small { width: 16px; height: 16px; border-width: 2px; }
+.hdl.big { width: 44px; height: 44px; border: 3px solid #1a73e8; color: #1a73e8; }
+.hdl.big .ic { width: 22px; height: 22px; }
+.field-edit.field-move { cursor: move; } .field-edit.field-rotate { cursor: grab; }
+.inspector > * { flex: none; }
+.inspector .size { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--ink3); }
+.inspector .size input { width: 130px; accent-color: #1a73e8; height: 28px; }
+.inspector .size b { min-width: 44px; color: var(--ink); font-size: 13.5px; }
+.inspector .modes { display: flex; background: var(--fill); border-radius: 11px; padding: 3px; gap: 2px; }
+.inspector .modes button { height: 36px; padding: 0 12px; border: 0; background: none; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; color: var(--ink3); white-space: nowrap; }
+.inspector .modes button .ic { width: 18px; height: 18px; }
+.inspector .modes button.on { background: #1a73e8; color: #fff; }
+.inspector .pill { height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--fill); display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 13.5px; white-space: nowrap; flex: none; }
+.inspector .pill .ic { width: 17px; height: 17px; }
+.inspector .pill.strong { background: var(--ink); color: #fff; }
+.inspector .pill:active, .inspector .modes button:active { transform: scale(.96); }
 .hdl.ghost { width: 14px; height: 14px; background: rgba(255,255,255,.75); border: 1.5px solid var(--ink2); }
 .hdl.route { border-color: var(--route); }
 .hdl-wrap { width: 0 !important; height: 0 !important; }
@@ -99,6 +114,7 @@ button { cursor: pointer; }
 .mydot::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: rgba(26,115,232,.28); animation: ping 1.8s var(--ease-out) infinite; }
 .mydot i { position: absolute; inset: 0; border-radius: 50%; background: var(--route); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 @keyframes ping { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.toast:has(.toast-btn) { pointer-events: auto; }
 .toast-btn { white-space: nowrap; margin-left: 10px; height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: #fff; color: var(--ink); font-weight: 650; font-size: 14px; }
 @media (hover: hover) and (pointer: fine) { .fab:hover { background: #f7f7f8; } .fab.on:hover { background: #333; } }
 .icon-btn { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; color: var(--ink2); flex: none; }
@@ -138,7 +154,7 @@ button { cursor: pointer; }
 .drag-ghost img { width: 100%; height: 100%; object-fit: cover; }
 
 .toolhint { position: fixed; z-index: 25; left: 50%; transform: translateX(-50%); top: calc(68px + var(--safe-t)); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; background: var(--ink); color: #fff; border-radius: 14px; box-shadow: var(--shadow-2); font-size: 14px; font-weight: 500; max-width: calc(100vw - 24px); }
-.toolhint > span { flex: 1; }
+.toolhint > span { flex: 1; white-space: nowrap; font-weight: 600; }
 .chip { height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,.16); color: inherit; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .chip.strong { background: #fff; color: var(--ink); }
 .chip .ic { width: 17px; height: 17px; }
@@ -200,13 +216,14 @@ button { cursor: pointer; }
 #flash { position: fixed; inset: 0; z-index: 39; pointer-events: none; background: #c8323a; opacity: 0; }
 #flash.on { animation: flash 900ms ease-out; }
 @keyframes flash { 0% { opacity: .55; } 100% { opacity: 0; } }
-.toast { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; position: fixed; z-index: 41; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-2); max-width: calc(100vw - 24px); transition: opacity 200ms, transform 220ms var(--ease-out); }
+.toast { pointer-events: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; position: fixed; z-index: 41; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-2); max-width: calc(100vw - 24px); transition: opacity 200ms, transform 220ms var(--ease-out); }
 @starting-style { .toast { opacity: 0; transform: translate(-50%, 10px); } }
 
 /* ------------------------------------------------------------ sheet */
 #sheet { position: fixed; z-index: 22; background: var(--bg); display: flex; flex-direction: column; box-shadow: var(--shadow-2); }
 .grip { display: none; }
 .sheet-head { display: flex; align-items: center; gap: 6px; padding: 14px 16px 8px; min-height: 52px; }
+.sheet-toggle { display: none; }
 .sheet-head h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; flex: 1; }
 .sheet-body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 16px calc(20px + var(--safe-b)); }
 .busy { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink3); }
@@ -225,6 +242,9 @@ button { cursor: pointer; }
   #sheet { left: 0; right: 0; bottom: 0; height: 92vh; height: 92dvh; border-radius: 22px 22px 0 0; transform: translateY(var(--sheet-y, 60%)); transition: transform 380ms var(--ease-drawer); will-change: transform; }
   #sheet.dragging { transition: none; }
   .grip { display: block; padding: 8px 0 0; touch-action: none; cursor: grab; }
+  .sheet-toggle { display: grid; background: var(--fill); }
+  .sheet-head { cursor: pointer; }
+  #sheet.peek .sheet-head h1 { font-size: 19px; }
   .grip i { display: block; width: 38px; height: 5px; border-radius: 3px; background: #c7c7cc; margin: 0 auto; }
   .sheet-head { padding-top: 6px; touch-action: none; }
   #palette { left: 8px; right: 8px; bottom: calc(var(--sheet-vis, 40vh) + 10px); overflow-x: auto; scrollbar-width: none; transition: bottom 380ms var(--ease-drawer); }
@@ -238,9 +258,16 @@ button { cursor: pointer; }
   .brand span { display: none; }
   .seg button { padding: 0 10px; font-size: 13.5px; }
   .legend { left: 8px; right: 8px; width: auto; top: calc(64px + var(--safe-t)); }
-  .inspector { top: calc(64px + var(--safe-t)); max-width: calc(100vw - 16px); overflow-x: auto; }
-  .toolhint { top: auto; bottom: calc(var(--sheet-vis, 40vh) + 96px); }
+  .inspector { top: calc(64px + var(--safe-t)); left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; overflow: visible; }
+  .inspector .what div, .inspector .pill:not(.strong) span { display: none; }
+  .inspector:has(.modes) .what, .inspector:has(.modes) .div { display: none; }
+  .inspector:has(.modes) .modes { flex-basis: 100%; justify-content: space-between; }
+  .inspector:has(.modes) .modes button { flex: 1; justify-content: center; padding: 0 8px; }
+  .toolhint { top: auto; bottom: calc(var(--sheet-vis, 40vh) + 96px); padding: 5px 5px 5px 12px; }
+  .inspector:not(:has(.modes)) { flex-wrap: wrap; justify-content: center; }
+  .inspector .size { flex-basis: 100%; justify-content: center; } .inspector .size input { flex: 1; max-width: 220px; }
   .toast { bottom: calc(var(--sheet-vis, 40vh) + 104px); }
+  body:has(#toolhint:not([hidden])) .toast { bottom: calc(var(--sheet-vis, 40vh) + 156px); }
   .trip .card3d { bottom: calc(var(--sheet-vis, 40vh) + 12px); }
   .sheet-full #palette, .sheet-full .card3d, .sheet-full .toolhint { opacity: 0; pointer-events: none; }
   #palette, .card3d { transition: opacity 200ms var(--ease-out), bottom 380ms var(--ease-drawer); }
