@@ -263,7 +263,7 @@ button { cursor: pointer; }
   .seg button { padding: 0 10px; font-size: 13.5px; }
   .legend { left: 8px; right: 8px; width: auto; top: calc(64px + var(--safe-t)); }
   .inspector { top: calc(64px + var(--safe-t)); left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; overflow: visible; }
-  .inspector .what div, .inspector .pill:not(.strong) span { display: none; }
+  .inspector .what div, .inspector .pill:not(.strong):not(.danger) span { display: none; }
   .inspector:has(.modes) .what, .inspector:has(.modes) .div { display: none; }
   .inspector:has(.modes) .modes { flex-basis: 100%; justify-content: space-between; }
   .inspector:has(.modes) .modes button { flex: 1; justify-content: center; padding: 0 8px; }
