@@ -45,7 +45,6 @@
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (saved && saved.layers) Object.keys(S.layers).forEach((m) => Object.assign(S.layers[m], saved.layers[m] || {}));
     if (saved && saved.settings) Object.keys(S.settings).forEach((m) => Object.assign(S.settings[m], saved.settings[m] || {}));
     if (saved && (saved.mode === 'walking' || saved.mode === 'dhafra')) S.mode = saved.mode;
     if (saved && saved.basemap) S.basemap = saved.basemap;
@@ -53,11 +52,13 @@
   Object.keys(S.layers).forEach((m) => { if (!S.layers[m].dunes) S.layers[m].dunes = []; });
   // the active test field (S.fields[S.af]); null when none is chosen
   Object.defineProperty(S, 'field', { get() { return S.fields[S.af] || null; }, set(v) { if (S.fields[S.af]) S.fields[S.af] = Object.assign({}, v, { id: S.fields[S.af].id }); } });
-  // every page load starts Test field mode clean: no test fields and no test shapes (save a layers file to keep them)
-  S.layers.walking = { testAreas: [], nogo: [], tracks: [], markers: [], dunes: [] };
+  // every page load starts with a clean map in both modes: no test fields, shapes, tracks or route.
+  // Drawings live only until the page is reloaded; Save writes them to a file and Load / Example bring them back.
+  // (Nothing is shared between people: each browser has its own map.)
   if (URLP.get('map') === 'plain') S.basemap = 'plain';
   if (URLP.get('mode') === 'walking' || URLP.get('mode') === 'dhafra') S.mode = URLP.get('mode');
-  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({ mode: S.mode, layers: S.layers, settings: S.settings, basemap: URLP.get('map') === 'plain' ? undefined : S.basemap })); } catch (e) { /* storage full or blocked */ } };
+  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({ mode: S.mode, settings: S.settings, basemap: URLP.get('map') === 'plain' ? undefined : S.basemap })); } catch (e) { /* storage full or blocked */ } };
+  persist(); // drop drawings an older version stored in this browser
   const test = () => S.mode === 'walking';
   const habName = () => (test() ? 'test areas' : 'Critical Habitat');
   const habNameOne = () => (test() ? 'a test area' : 'Critical Habitat');
@@ -1288,7 +1289,7 @@
       h += `<div class="sec">Test fields<span class="grow"></span><button type="button" data-a="addfield">${icon('plus', 'ic')}</button></div>`;
       if (!S.fields.length) h += '<p class="small" style="margin:0 2px">No test field yet. Tap <b>Field</b> in the palette, then tap the map (or tap + to add one in the middle of the map). You can add several.</p>';
       else h += '<div class="layers">' + S.fields.map((F, i) => `<div class="lyr"><span class="art">${art('field', 'square-dashed')}</span><span class="grow">Field ${i + 1}<small class="small" style="display:block">${(F.w / 1000).toFixed(2)} × ${(F.h / 1000).toFixed(2)} km · ${Math.round(F.rot || 0)}°</small></span><button type="button" class="icon-btn" data-fe="${i}" aria-label="Move, rotate or resize field ${i + 1}">${icon('pencil-line')}</button><button type="button" class="icon-btn" data-fd="${i}" aria-label="Delete field ${i + 1}" style="color:#c8323a">${icon('trash-2')}</button></div>`).join('') + '</div>';
-      h += '<p class="small" style="margin:6px 2px">Fields and test shapes are cleared when the page reloads. Save to keep them.</p>';
+      h += '<p class="small" style="margin:6px 2px">Reloading the page clears the map. Use Save to keep your fields and shapes in a file, and Load to bring them back.</p>';
     }
     h += settingsHtml();
     h += `<p class="small" style="margin-top:14px">${t ? 'Site rules: areas at least 20–30 m across and 60 m apart; start and end at least 30 m from every area.' : esc(EAD_CREDIT)}</p>`;
