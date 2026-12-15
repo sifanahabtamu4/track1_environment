@@ -59,6 +59,11 @@
   if (URLP.get('mode') === 'walking' || URLP.get('mode') === 'dhafra') S.mode = URLP.get('mode');
   const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({ mode: S.mode, settings: S.settings, basemap: URLP.get('map') === 'plain' ? undefined : S.basemap })); } catch (e) { /* storage full or blocked */ } };
   persist(); // drop drawings an older version stored in this browser
+  // Saved routes: every checked route is kept in this browser (newest first, up to 12) with its test fields,
+  // shapes and detour choices, so a plan can be opened again after a reload. The map itself starts clean.
+  const SAVED = 'athar.saved', SAVED_MAX = 12;
+  const loadSaved = () => { try { const a = JSON.parse(localStorage.getItem(SAVED) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const storeSaved = (a) => { try { localStorage.setItem(SAVED, JSON.stringify(a.slice(0, SAVED_MAX))); return true; } catch (e) { return false; } };
   const test = () => S.mode === 'walking';
   const habName = () => (test() ? 'test areas' : 'Critical Habitat');
   const habNameOne = () => (test() ? 'a test area' : 'Critical Habitat');
@@ -809,6 +814,7 @@
     openModal(); $('errOk').addEventListener('click', closeModal);
   }
   function setRoute(route, keepView) {
+    if (!route.saveId) route.saveId = 'r' + Date.now();
     S.route = route;
     clearAnalysis();
     drawRouteBase();
@@ -981,6 +987,7 @@
       // keep decisions for detours that are identical after a re-check (same stretch, same detour)
       if (S._lastStretches) for (const st of a.stretches) { const o = S._lastStretches.find((x) => x.id === st.id && JSON.stringify(x.detourLL) === JSON.stringify(st.detourLL)); if (o && keep[st.id]) S.decisions[st.id] = keep[st.id]; }
       S._lastStretches = a.stretches;
+      if (S._restoreDecisions) { const want = S._restoreDecisions; S._restoreDecisions = null; for (const st of a.stretches) if (st.status === 'suggested' && want[st.id]) S.decisions[st.id] = want[st.id]; }
       const allIds = a.stretches.filter((s) => s.status === 'suggested').map((s) => s.id);
       S.allAfter = allIds.length ? (await rpc('revise', { accepted: allIds })).after : null;
       if (seq !== checkSeq) return;
@@ -990,10 +997,36 @@
       if (seq !== checkSeq) return;
       showView('route');
       scene3d();
+      saveCurrent();
     } catch (err) {
       showError('The check failed: ' + err.message);
     } finally { busy(false); }
   }
+  function saveCurrent() {
+    const r = S.route; if (!r || !S.analysis) return;
+    const t = S.analysis.totals;
+    const entry = { id: r.saveId, name: r.name || 'Route', mode: S.mode, date: Date.now(), length: t.length, inside: t.total,
+      route: { name: r.name, file: r.file, format: r.format, parts: r.parts, times: r.times, roadFixes: r.roadFixes || [] },
+      fields: test() ? S.fields : [], layers: S.layers[S.mode], decisions: S.decisions };
+    const list = loadSaved().filter((e) => e.id !== entry.id);
+    list.unshift(entry);
+    if (!storeSaved(list) && list.length > 1) storeSaved(list.slice(0, Math.ceil(list.length / 2))); // storage full: keep the newer half
+    if (S.view === 'home') renderHome();
+  }
+  async function openSaved(id) {
+    const e = loadSaved().find((x) => x.id === id); if (!e) return;
+    if (S.live) { toast('Stop the trip before opening a saved route.'); return; }
+    clearRoute();
+    if (e.mode !== S.mode) await setMode(e.mode);
+    S.layers[e.mode] = JSON.parse(JSON.stringify(e.layers));
+    if (!S.layers[e.mode].dunes) S.layers[e.mode].dunes = [];
+    if (e.mode === 'walking') { S.fields = JSON.parse(JSON.stringify(e.fields || [])); S.af = -1; S.fieldEdit = false; }
+    renderField(); renderLayers(); scene3d();
+    await pushLayers(); // the engine must have this route's shapes before it checks the route
+    S._restoreDecisions = e.decisions || {};
+    setRoute(Object.assign(JSON.parse(JSON.stringify(e.route)), { saveId: e.id }));
+  }
+  function deleteSaved(id) { storeSaved(loadSaved().filter((x) => x.id !== id)); renderHome(); }
   async function updateRevised() {
     if (!S.analysis) return;
     const accepted = Object.keys(S.decisions).filter((k) => S.decisions[k] === 'accepted').map(Number);
@@ -1012,6 +1045,7 @@
     if (popId === id) openDetourPop(id);
     if ($('modal').open && review.id === id) renderReviewInfo();
     scene3d();
+    saveCurrent();
   }
   async function decideAll(d) {
     S.analysis.stretches.filter((s) => s.status === 'suggested').forEach((s) => { if (d) S.decisions[s.id] = d; else delete S.decisions[s.id]; });
@@ -1282,6 +1316,13 @@
     if (S.route) h += `<button type="button" class="act" data-a="upload"><span class="ico">${icon('file-up')}</span><span><b>Upload another</b><small>GPX or KML file</small></span></button>`;
     if (S.route && S.route.parts.every((p) => p.length <= 300)) h += `<button type="button" class="act" data-a="edit"><span class="ico">${icon('pencil-line')}</span><span><b>${S.routeEdit ? 'Stop editing' : 'Edit route'}</b><small>Drag points to reshape</small></span></button>`;
     h += '</div>';
+    const saved = loadSaved().filter((e) => e.mode === S.mode);
+    if (saved.length) {
+      const when = (d) => new Date(d).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const dist = (m) => (m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m');
+      h += `<div class="sec">Saved routes</div><div class="layers">` + saved.map((e) => `<div class="lyr"><span class="art">${icon('route')}</span><button type="button" class="grow saved-open" data-so="${esc(e.id)}" style="all:unset;flex:1;cursor:pointer;min-width:0">${esc(e.name)}<small class="small" style="display:block">${when(e.date)} · ${dist(e.length)} · ${dist(e.inside)} inside${e.fields && e.fields.length ? ` · ${e.fields.length} field${e.fields.length > 1 ? 's' : ''}` : ''}</small></button><button type="button" class="icon-btn" data-so2="${esc(e.id)}" aria-label="Open ${esc(e.name)}">${icon('chevron-right')}</button><button type="button" class="icon-btn" data-sd="${esc(e.id)}" aria-label="Delete saved route ${esc(e.name)}" style="color:#c8323a">${icon('trash-2')}</button></div>`).join('') + '</div>' +
+        '<p class="small" style="margin:6px 2px 0">Every checked route is saved here in this browser, with its fields, shapes and detour choices. Tap one to open it.</p>';
+    }
     h += `<div class="sec">On the map<span class="grow"></span><button type="button" data-a="save">${icon('save', 'ic')}</button><button type="button" data-a="load">Load</button>${t ? '<button type="button" data-a="example">Example</button>' : ''}<button type="button" data-a="clear" style="color:#c8323a">Clear</button></div>`;
     h += layerRows();
     h += `<p class="small" style="margin:8px 2px 0">${t ? 'Drag Shrubs, No-go or Dunes from the palette onto the field, or tap a tool and then tap the map. Tap a shape to move, resize, rotate, change or delete it.' : 'Tap No-go, Dunes or Track in the palette, then tap the map. Tap a shape to edit it.'}</p>`;
@@ -1289,7 +1330,7 @@
       h += `<div class="sec">Test fields<span class="grow"></span><button type="button" data-a="addfield">${icon('plus', 'ic')}</button></div>`;
       if (!S.fields.length) h += '<p class="small" style="margin:0 2px">No test field yet. Tap <b>Field</b> in the palette, then tap the map (or tap + to add one in the middle of the map). You can add several.</p>';
       else h += '<div class="layers">' + S.fields.map((F, i) => `<div class="lyr"><span class="art">${art('field', 'square-dashed')}</span><span class="grow">Field ${i + 1}<small class="small" style="display:block">${(F.w / 1000).toFixed(2)} × ${(F.h / 1000).toFixed(2)} km · ${Math.round(F.rot || 0)}°</small></span><button type="button" class="icon-btn" data-fe="${i}" aria-label="Move, rotate or resize field ${i + 1}">${icon('pencil-line')}</button><button type="button" class="icon-btn" data-fd="${i}" aria-label="Delete field ${i + 1}" style="color:#c8323a">${icon('trash-2')}</button></div>`).join('') + '</div>';
-      h += '<p class="small" style="margin:6px 2px">Reloading the page clears the map. Use Save to keep your fields and shapes in a file, and Load to bring them back.</p>';
+      h += '<p class="small" style="margin:6px 2px">Reloading the page removes the test fields, so each person starts with an empty map. Checked routes stay under Saved routes.</p>';
     }
     h += settingsHtml();
     h += `<p class="small" style="margin-top:14px">${t ? 'Site rules: areas at least 20–30 m across and 60 m apart; start and end at least 30 m from every area.' : esc(EAD_CREDIT)}</p>`;
@@ -1298,6 +1339,8 @@
     const on = (a, fn) => { const b = $('sheetBody').querySelector(`[data-a=${a}]`); if (b) b.addEventListener('click', fn); };
     on('upload', () => $('routeFile').click());
     on('draw', () => setTool('route'));
+    $('sheetBody').querySelectorAll('[data-so],[data-so2]').forEach((b) => b.addEventListener('click', () => openSaved(b.dataset.so || b.dataset.so2)));
+    $('sheetBody').querySelectorAll('[data-sd]').forEach((b) => b.addEventListener('click', () => deleteSaved(b.dataset.sd)));
     on('diag', () => routeFromField(false));
     on('zig', () => routeFromField(true));
     on('results', () => { if (S.analysis) showView('route'); else runCheck(); });
@@ -2166,7 +2209,7 @@
     renderPalette(); renderLayers(); renderInspector();
     if (!$('card3d').hidden) { window.Athar.view3d.mount($('view3d')); scene3d(); }
   });
-  window.AtharApp = { addField, deleteField, select, locate, moveSetup, setField, openFieldTools, inField, sceneSpec, state: S, map, show3d, setDetent, chooseOption, focusDetour, decide, openDetourPop, setTool, placeStamp, routeFromField, fitTo, fieldBounds };
+  window.AtharApp = { openSaved, loadSaved, addField, deleteField, select, locate, moveSetup, setField, openFieldTools, inField, sceneSpec, state: S, map, show3d, setDetent, chooseOption, focusDetour, decide, openDetourPop, setTool, placeStamp, routeFromField, fitTo, fieldBounds };
 
   // ------------------------------------------------------------------ start
   setBasemap(S.basemap, true);

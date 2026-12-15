@@ -2,16 +2,36 @@
 
 **Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment · Milestone 3 "Working core"**
 
-**Live app:** https://sifanahabtamu4.github.io/track1_environment/ (open it on a phone; GPS needs this HTTPS link)
+| | |
+|---|---|
+| **Live demo** | https://sifanahabtamu4.github.io/track1_environment/ (works on phone and laptop; GPS needs this HTTPS link) |
+| **Demo video** | Link in the Milestone 3 submission form |
+| **Code** | This repository. Static web app: no install, no server code |
+| **Testing** | Tested on 15 Dec 2026 by real people outside the team, on their own devices. Results are in the Milestone 3 submission |
 
-Athar is a phone-friendly web app for off-road convoy leaders. One leader's route choice is followed by 10–20 vehicles, so the leader is the person to reach. Athar:
+## What Athar does
 
-- **checks a route** (GPX or KML upload, or drawn by tapping on the map) against EAD Critical Habitat (EAD habitat layer 147), and shows where the route crosses habitat and for how far;
-- **splits habitat crossings into on-track and off-track** when existing tracks are loaded. Driving on an existing track adds little new damage, so the headline is habitat crossed **off** existing tracks. The total is always shown too. With no tracks loaded, the headline is the total inside habitat, and the app says the on/off-track split is not available;
-- **suggests detours** that stay close to the driver's own route, and never suggests one for a stretch that is on an existing track;
-- **lets the leader review every detour** side by side on satellite imagery, accept or reject it, and export the revised route as GPX;
-- **warns while driving** (live mode): sound, screen flash, banner and vibration (Android) when heading toward habitat or a no-go area, when off the route, and when inside habitat, with the shortest way out;
-- has a **Test area mode** with walking settings, for testing the whole flow on foot with made-up test areas (they are never called habitat).
+Off-road convoys in Al Dhafra often drive straight through Critical Habitat (desert shrubland) without knowing it. One convoy leader's route is followed by 10–20 vehicles, so Athar helps that leader choose a better route **before** and **during** the trip.
+
+## What works today (the working core)
+
+1. **Check a route.** Upload a GPX or KML file, or draw a route on the map. Athar shows in red where it crosses EAD Critical Habitat (EAD layer 147), and for how far.
+2. **Suggest detours.** Short detours that rejoin the route, shown side by side like a maps app: the blue Athar route and the grey original.
+3. **You decide.** Tap a numbered circle to accept or reject each detour, then export the revised route as GPX.
+4. **Warn while driving.** A live trip, or a preview from the route start, warns with a banner, a sound and vibration before habitat or a no-go area.
+5. **Roads crossed like a car would.** If a route crosses a major road, Athar sends it round the nearest roundabout or junction instead of straight over (OpenStreetMap roads).
+6. **Test field mode.** Anyone can try the whole flow where they are: add a test field, drop shrubs (pretend habitat), no-go areas and dunes, draw a route and preview the trip. The map starts empty on every refresh; checked routes stay under **Saved routes** in that browser.
+
+**Simulation, stated clearly:** testers were not in Al Dhafra. The Al Dhafra part uses real EAD habitat data and a real GPS drive (Asab to Hameem). The test field uses made-up shrub areas near the tester, and the trip preview is a simulation.
+
+## Try it in 2 minutes
+
+1. Open the live demo and tap **Test field** at the top.
+2. Tap **Field** in the bottom bar, then tap the map to place a test field (or tap the target button to go to where you are first).
+3. Drag **Shrubs** into the field.
+4. Open the panel and tap **Route A → C**. Red shows where the route crosses the shrubs.
+5. Tap the **numbered circle** on the blue route and accept the detour.
+6. Press **Start**, then **Preview from route start**, and watch the warnings.
 
 ## The evidence: one real drive
 
@@ -21,7 +41,7 @@ With all 11 suggested detours accepted, habitat driven falls from **7.16 km to 0
 
 That GPS file has only one point every ~158 m (median), so the app shows a **sparse GPS warning**: crossing figures from it are approximate, and its on-track/off-track split is unreliable.
 
-## How to use it
+## How to use it (full detail)
 
 1. Open the live app. **Al Dhafra** mode loads EAD Critical Habitat for the Asab demo area (54.25–54.60°E, 22.87–23.53°N). Routes outside that area are flagged as not checked.
 2. **Upload route** (GPX or KML; several parts are fine) or **Draw route**. Optionally draw **no-go areas** and **existing tracks**.
