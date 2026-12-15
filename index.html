@@ -9,7 +9,7 @@
         integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css"
         integrity="sha384-6QsiPFEuz7gYJPDZq103sCr5aKoBCbqAXJq1fEUzeUHeJmXFTMGzGuUmfP4j5w5b" crossorigin="anonymous">
-  <link rel="stylesheet" href="app/css/app.css?v=20261215d">
+  <link rel="stylesheet" href="app/css/app.css?v=20261215e">
   <script type="importmap">
   { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -66,6 +66,7 @@
   <section id="hud" class="hud" hidden aria-live="polite">
     <div class="hud-icon" id="hudIcon"></div>
     <div class="hud-text"><div id="hudMain">Starting…</div><div id="hudSub" class="hud-sub"></div></div>
+    <button type="button" id="hudStop" class="hud-stop" aria-label="Stop trip"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg><span>Stop</span></button>
     <div class="hud-bar"><i id="hudProg"></i></div>
   </section>
   <div id="banner" class="banner" hidden role="alert"></div>
@@ -94,11 +95,11 @@
           integrity="sha384-KGba/0m6kKhwuERvWz69nrarKaRxkcEwit9R9pqp5+lKuLqW7TQDkWhbqEMCvo9/" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.5.1/turf.min.js"
           integrity="sha384-fGlxiSRJe28xk/Jqxiwk1lJzlwiZLAfpkOuvvnvBwtEyeDyoBW86I0nQK4OLmZ5M" crossorigin="anonymous"></script>
-  <script src="app/config.js?v=20261215d"></script>
-  <script src="app/js/icons.js?v=20261215d"></script>
-  <script src="app/js/geo.js?v=20261215d"></script>
-  <script src="app/js/roads.js?v=20261215d"></script>
-  <script src="app/js/main.js?v=20261215d"></script>
-  <script type="module" src="app/js/view3d.js?v=20261215d"></script>
+  <script src="app/config.js?v=20261215e"></script>
+  <script src="app/js/icons.js?v=20261215e"></script>
+  <script src="app/js/geo.js?v=20261215e"></script>
+  <script src="app/js/roads.js?v=20261215e"></script>
+  <script src="app/js/main.js?v=20261215e"></script>
+  <script type="module" src="app/js/view3d.js?v=20261215e"></script>
 </body>
 </html>

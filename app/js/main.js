@@ -1818,8 +1818,9 @@
     } else if (live.replay || !map.getBounds().pad(-0.25).contains([lat, lon])) map.panTo([lat, lon], { animate: false });
     if (window.Athar.view3d && live.points.length % 4 === 1) window.Athar.view3d.setMarker([lon, lat], live.heading);
     let res;
-    try { res = await rpc('fix', { lon, lat, accuracy, t }); } catch (e) { return; }
-    if (!S.live) return;
+    live.inflight = (live.inflight || 0) + 1;
+    try { res = await rpc('fix', { lon, lat, accuracy, t }); } catch (e) { return; } finally { live.inflight--; }
+    if (S.live !== live || live.stopping) return; // stopped meanwhile: ignore late answers (no warnings after Stop)
     for (const ev of res.events) handleEvent(ev);
   }
   function drawGuide(lines) {
@@ -1857,7 +1858,7 @@
         hud('off', 'route-off', `Off route · ${Math.round(ev.dist)} m`, ev.returnPath ? 'Follow the cyan line back' : 'Return to the route');
         break;
       case 'backOnRoute': banner('Back on route', 'info', 2500); S.live.guide.clearLayers(); hud('', 'navigation', 'Back on route', tripSub()); break;
-      case 'arrived': hud('done', 'flag', 'Arrived', 'Trip finished'); banner('Arrived: trip finished', 'info', 4000); stopTrip(); break;
+      case 'arrived': stopTrip(); hud('done', 'flag', 'Arrived', 'Trip finished'); banner('Arrived: trip finished', 'info', 4000); break;
       case 'status':
         live.done = ev.done || 0; live.total = ev.total || 0;
         $('hudProg').style.width = live.total ? Math.min(100, live.done / live.total * 100) + '%' : '0';
@@ -1877,28 +1878,34 @@
     h += `<button type="button" class="btn danger block" id="stopTripBtn">${icon('square')}Stop trip</button>`;
     $('sheetBody').innerHTML = h;
     renderTripStats();
-    $('stopTripBtn').addEventListener('click', () => stopTrip());
+    // stop on the first touch, not on release: a busy phone can lose the click
+    ['pointerdown', 'click'].forEach((ev) => $('stopTripBtn').addEventListener(ev, () => stopTrip()));
     $('sheetBody').querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => { setReplaySpeed(Number(b.dataset.sp)); renderTrip(); }));
   }
   function renderTripStats() {
     const l = S.live, el = $('tripStats'); if (!l || !el) return;
     el.innerHTML = `<div><b>${l.total ? (l.done / 1000).toFixed(test() ? 2 : 1) : (l.points.length)}</b><small>${l.total ? 'km done' : 'GPS points'}</small></div><div><b>${l.warnings}</b><small>Warnings</small></div><div><b>${l.reroutes}</b><small>Reroutes</small></div>`;
   }
+  ['pointerdown', 'click'].forEach((ev) => $('hudStop').addEventListener(ev, (e) => { e.stopPropagation(); stopTrip(); }));
   async function stopTrip() {
     const live = S.live;
     if (!live || live.stopping) return;
+    // stop at once: no more positions, no more warnings, back to the route; the summary follows when the engine answers
     live.stopping = true;
     if (live.watch !== null) navigator.geolocation.clearWatch(live.watch);
-    if (live.timer) clearInterval(live.timer);
-    if (wakeLock) { try { await wakeLock.release(); } catch (e) { /* ignore */ } wakeLock = null; }
-    const { summary } = await rpc('liveStop');
+    if (live.timer) { clearInterval(live.timer); live.timer = null; }
     S.live = null;
     document.body.classList.remove('trip');
+    $('banner').hidden = true;
+    hud('done', 'square', 'Trip stopped', '');
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    const summary = await Promise.race([rpc('liveStop').then((r) => r && r.summary).catch(() => null), new Promise((r) => setTimeout(() => r(null), 4000))]);
+    if (S.live) return; // a new trip started while waiting
     setTimeout(() => { if (!S.live) $('hud').hidden = true; }, 2500);
     liveLayer.clearLayers();
     drawRouteBase();
     showView(S.analysis ? 'route' : 'home');
-    showSummary(summary, live);
+    if (summary) showSummary(summary, live); else toast('Trip stopped.');
     if (window.Athar.view3d) window.Athar.view3d.setMarker(null);
   }
   function showSummary(s, live) {
@@ -1962,8 +1969,9 @@
     live.mult = mult;
     if (live.timer) clearInterval(live.timer);
     live.timer = setInterval(() => {
-      if (!S.live) return;
-      if (live.idx >= live.pos.length) { clearInterval(live.timer); live.timer = null; banner('Preview finished', 'info', 3000); stopTrip(); return; }
+      if (S.live !== live || live.stopping) return;
+      if (live.inflight) return; // wait for the engine: on a slow phone the preview slows down instead of queueing work
+      if (live.idx >= live.pos.length) { clearInterval(live.timer); live.timer = null; stopTrip(); banner('Preview finished', 'info', 3000); return; }
       const p = live.pos[live.idx++];
       let xy = p.xy;
       if (live.noisy) { live.ea += 0.15 * gauss(); live.em = Math.min(10, Math.max(5, live.em + 0.3 * gauss())); xy = [xy[0] + live.em * Math.cos(live.ea), xy[1] + live.em * Math.sin(live.ea)]; }
