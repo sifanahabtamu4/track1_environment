@@ -721,6 +721,7 @@
     ll.forEach((p, i) => L.circleMarker(p, { radius: i === 0 ? 7 : 5, color: '#fff', weight: 2.5, fillColor: i === 0 ? '#1f9254' : color, fillOpacity: 1, interactive: false }).addTo(tempLayer));
   }
   map.on('click', (e) => {
+    if (!isDesk() && detent > 0 && !S.live) setDetent(0);
     if (S.live) return;
     if (S.drawing) { draw.pts.push([+e.latlng.lng.toFixed(7), +e.latlng.lat.toFixed(7)]); redrawTemp(); return; }
     if (S.tool && TOOLS[S.tool].stamp) { placeStamp(S.tool, [e.latlng.lng, e.latlng.lat]); return; }
@@ -1939,7 +1940,7 @@
     clearTimeout(toastTimer); clearTimeout(window.__toastAct); window.__toastAct = setTimeout(() => { t.hidden = true; }, 9000);
   }
   $('locateBtn').addEventListener('click', locate);
-  map.on('dragstart', () => { if (me.follow) { me.follow = false; $('locateBtn').classList.remove('loc-on'); } });
+  map.on('dragstart', () => { if (me.follow) { me.follow = false; $('locateBtn').classList.remove('loc-on'); } if (!isDesk() && detent > 0 && !S.live) setDetent(0); });
 
   // ------------------------------------------------------------------ help
   $('helpBtn').addEventListener('click', () => {
@@ -1965,14 +1966,21 @@
   // ------------------------------------------------------------------ bottom sheet (phones): drag with momentum, three heights
   const sheet = $('sheet');
   let detent = 1;
-  const detentsY = () => { const H = sheet.offsetHeight; return [H - 124, Math.round(H * 0.5), 0]; };
+  const detentsY = () => { const H = sheet.offsetHeight; return [H - 76, Math.round(H * 0.5), 0]; };
   function sheetVisible() { if (isDesk()) return 0; const y = detentsY()[detent]; return sheet.offsetHeight - y; }
   function applySheet(y) {
     sheet.style.setProperty('--sheet-y', y + 'px');
     document.documentElement.style.setProperty('--sheet-vis', Math.min(sheet.offsetHeight - y, window.innerHeight * 0.55) + 'px');
     document.body.classList.toggle('sheet-full', !isDesk() && sheet.offsetHeight - y > window.innerHeight * 0.6);
   }
-  function setDetent(i) { if (isDesk()) return; detent = Math.max(0, Math.min(2, i)); applySheet(detentsY()[detent]); }
+  function setDetent(i) {
+    if (isDesk()) return;
+    detent = Math.max(0, Math.min(2, i)); applySheet(detentsY()[detent]);
+    const t = $('sheetToggle'); t.innerHTML = icon(detent ? 'chevron-down' : 'chevron-up');
+    t.setAttribute('aria-expanded', detent ? 'true' : 'false'); t.setAttribute('aria-label', detent ? 'Close the panel' : 'Open the panel');
+    sheet.classList.toggle('peek', detent === 0);
+  }
+  $('sheetToggle').addEventListener('click', () => setDetent(detent ? 0 : 1));
   (function sheetDrag() {
     let st = null;
     const down = (e) => {
@@ -1995,7 +2003,7 @@
     const up = (e) => {
       if (!st || e.pointerId !== st.id) return;
       sheet.classList.remove('dragging');
-      if (!st.moved) { st = null; if (e.target.closest('.grip')) setDetent(detent === 2 ? 1 : detent + 1); return; }
+      if (!st.moved) { st = null; setDetent(detent ? 0 : 1); return; }
       const h = st.hist, a = h[0], b = h[h.length - 1];
       const v = (b[0] - a[0]) / Math.max(1, b[1] - a[1]) * 1000; // px/s
       const cur = st.base + (e.clientY - st.y0);
@@ -2053,7 +2061,7 @@
 
   // ------------------------------------------------------------------ start
   setBasemap(S.basemap, true);
-  setDetent(1);
+  setDetent(0);
   requestAnimationFrame(paintSeg);
   if (!isDesk() || URLP.get('3d') === '0') { /* 3D opens from its button on phones */ } else show3d(true);
   loadData();

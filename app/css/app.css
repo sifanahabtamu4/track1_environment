@@ -223,6 +223,7 @@ button { cursor: pointer; }
 #sheet { position: fixed; z-index: 22; background: var(--bg); display: flex; flex-direction: column; box-shadow: var(--shadow-2); }
 .grip { display: none; }
 .sheet-head { display: flex; align-items: center; gap: 6px; padding: 14px 16px 8px; min-height: 52px; }
+.sheet-toggle { display: none; }
 .sheet-head h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; flex: 1; }
 .sheet-body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 16px calc(20px + var(--safe-b)); }
 .busy { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink3); }
@@ -241,6 +242,9 @@ button { cursor: pointer; }
   #sheet { left: 0; right: 0; bottom: 0; height: 92vh; height: 92dvh; border-radius: 22px 22px 0 0; transform: translateY(var(--sheet-y, 60%)); transition: transform 380ms var(--ease-drawer); will-change: transform; }
   #sheet.dragging { transition: none; }
   .grip { display: block; padding: 8px 0 0; touch-action: none; cursor: grab; }
+  .sheet-toggle { display: grid; background: var(--fill); }
+  .sheet-head { cursor: pointer; }
+  #sheet.peek .sheet-head h1 { font-size: 19px; }
   .grip i { display: block; width: 38px; height: 5px; border-radius: 3px; background: #c7c7cc; margin: 0 auto; }
   .sheet-head { padding-top: 6px; touch-action: none; }
   #palette { left: 8px; right: 8px; bottom: calc(var(--sheet-vis, 40vh) + 10px); overflow-x: auto; scrollbar-width: none; transition: bottom 380ms var(--ease-drawer); }
