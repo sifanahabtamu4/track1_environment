@@ -94,6 +94,8 @@ button { cursor: pointer; }
 .inspector .pill { height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--fill); display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 13.5px; white-space: nowrap; flex: none; }
 .inspector .pill .ic { width: 17px; height: 17px; }
 .inspector .pill.strong { background: var(--ink); color: #fff; }
+.inspector .pill.danger { background: var(--red-tint); color: #b42318; }
+.corner.fnum { width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; font-size: 13px; text-shadow: none; }
 .inspector .pill:active, .inspector .modes button:active { transform: scale(.96); }
 .hdl.ghost { width: 14px; height: 14px; background: rgba(255,255,255,.75); border: 1.5px solid var(--ink2); }
 .hdl.route { border-color: var(--route); }
