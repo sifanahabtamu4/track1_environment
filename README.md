@@ -64,6 +64,8 @@ The route engine runs in a Web Worker, in UTM zone 40N (EPSG:32640) like the Pyt
 
 ## Limitations
 
+- Road crossings use OpenStreetMap roads, downloaded live. Where a route crosses a major road, it is redrawn to go round the nearest roundabout or junction like a car would (see `DECISIONS.md`). If the road map does not load, the app says the roads were not checked.
+
 - The habitat map is based on **2011–2013 imagery**. The spot-check of the Asab crossings on January 2025 imagery found shrubs present at 11 of 15 points, sparse at 3 and unclear at 1; other areas have not been checked.
 - Habitat edges are **not accurate to the metre**. The data must be used appropriately for the scale of mapping.
 - The detour engine assigns habitat to grid cells by cell centre, so a detour can clip habitat edges by up to about one cell (25 m in Al Dhafra), and gaps narrower than 2 cells are not always closed. Reported km figures are still measured against the exact habitat shapes.

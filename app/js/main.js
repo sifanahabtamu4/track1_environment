@@ -414,7 +414,8 @@
   function routeEdited() {
     S.route.times = S.route.parts.map((p) => p.map(() => null));
     S.route.format = 'drawn';
-    clearAnalysis(); renderEdit(); runCheckSoon();
+    clearAnalysis(); renderEdit();
+    clearTimeout(checkT); checkT = setTimeout(roadsThenCheck, 250);
   }
   function renderInspector() {
     const el = $('inspector'), f = selFeature();
@@ -816,6 +817,49 @@
       const passes = S.mode === 'dhafra' && route.parts.some((pts) => pts.some((p) => demo.contains([p[1], p[0]])));
       fitTo(passes ? demo : b.pad(0.1));
     }
+    roadsThenCheck();
+  }
+  // ------------------------------------------------------------------ road crossings (roads.js)
+  // A car can't drive straight across a major road. Where the route crosses one, it is redrawn the way a driver
+  // would cross: along the road to the nearest roundabout or junction, round it, back on the far side and off the
+  // road where the route carries on. This only acts where the route really crosses a road (OpenStreetMap data);
+  // on a plain test field with no road nothing changes, and detours still only weigh habitat / test areas,
+  // no-go areas and impassable dunes.
+  const roadCache = new Map();
+  let roadSeq = 0;
+  const kmRoad = (m) => (m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m');
+  async function legalizeRoads() {
+    const r = S.route; if (!r) return;
+    const seq = ++roadSeq;
+    S.roadCheck = { status: 'loading' };
+    const keepOld = (r.roadFixes || []).filter((f) => r.parts.some((pts) => pts.some((p) => p[0] === +f.at[0].toFixed(7) && p[1] === +f.at[1].toFixed(7))));
+    if (/[?&]roads=0\b/.test(location.search) || !window.Athar.roads) { S.roadCheck = { status: 'off' }; return; }
+    let s0 = 90, w0 = 180, n0 = -90, e0 = -180;
+    r.parts.forEach((pts) => pts.forEach(([x, y]) => { s0 = Math.min(s0, y); n0 = Math.max(n0, y); w0 = Math.min(w0, x); e0 = Math.max(e0, x); }));
+    if (n0 - s0 > 1.2 || e0 - w0 > 1.2) { S.roadCheck = { status: 'big' }; return; }
+    const pad = 0.03, bb = [s0 - pad, w0 - pad, n0 + pad, e0 + pad], key = bb.map((v) => v.toFixed(2)).join(',');
+    busy(true, 'Checking road crossings…');
+    try {
+      let osm = roadCache.get(key);
+      if (!osm) { osm = await window.Athar.roads.fetchRoads(bb); roadCache.set(key, osm); }
+      if (seq !== roadSeq || S.route !== r) return;
+      const res = window.Athar.roads.fixCrossings(r.parts, r.times, osm, geo);
+      if (res.fixes.length) { r.parts = res.parts; r.times = res.times; }
+      r.roadFixes = keepOld.concat(res.fixes);
+      S.roadCheck = { status: 'ok', unresolved: res.unresolved };
+      if (res.fixes.length) {
+        const add = res.fixes.reduce((t, f) => t + f.addedM, 0), round = res.fixes.some((f) => f.via === 'roundabout');
+        toast(`${res.fixes.length === 1 ? 'The route crosses a road' : res.fixes.length + ' road crossings'}: a car can't go straight over, so it now goes ${round ? 'round the roundabout' : 'round at the junction'} and back (+${kmRoad(add)}).`, 6000);
+      }
+    } catch (err) {
+      if (seq === roadSeq) { r.roadFixes = keepOld; S.roadCheck = { status: 'error', msg: err.message }; }
+    } finally { busy(false); }
+  }
+  async function roadsThenCheck() {
+    const r = S.route;
+    await legalizeRoads();
+    if (S.route !== r) return;
+    drawRouteBase();
     runCheck();
   }
   function routeFromField(zig) {
@@ -875,6 +919,12 @@
       }
       if (S.option === 'orig') { routeLayer.eachLayer((l) => l.bringToFront && l.bringToFront()); }
       drawBubbles(); drawChips();
+    }
+    if (S.route && S.route.roadFixes) for (const f of S.route.roadFixes) {
+      line(LL(f.cut), { color: C.red, weight: 3, dashArray: '3 6', opacity: 0.9 }).addTo(routeLayer);
+      const mid = f.cut[Math.floor(f.cut.length / 2)];
+      L.marker([mid[1], mid[0]], { zIndexOffset: 1100, icon: L.divIcon({ className: 'dchip-wrap', html: `<div class="dchip road" title="Road crossing">${icon('car')}</div>` }) })
+        .bindTooltip(`<b>${esc(f.road)}</b><br>A car can't cross here in a straight line. The route goes ${f.via === 'roundabout' ? 'round the roundabout' : f.via === 'junction' ? 'round at the junction' : 'along the road'} and back on the other side (+${kmRoad(f.addedM)}).`, { className: 'tip', direction: 'top' }).addTo(chipLayer);
     }
     if (S.route) {
       const first = S.route.parts[0][0], lastP = S.route.parts[S.route.parts.length - 1], last = lastP[lastP.length - 1];
@@ -1367,7 +1417,7 @@
       const bar = (v) => `<div class="hbar"><i style="width:${Math.min(100, t.total ? v / t.total * 100 : 0)}%"></i></div>`;
       h += '<div class="opts">' +
         `<button type="button" class="opt athar ${S.option === 'athar' ? 'sel' : ''}" data-o="athar"><i></i><div><b>Athar route ${best ? '<em>Least habitat</em>' : ''}</b><div class="sub">${sug.length - rej} detour${sug.length - rej === 1 ? '' : 's'} · ${acc} accepted${sug.length - acc - rej ? ` · ${sug.length - acc - rej} to review` : ''}</div>${bar(at.total)}</div><div class="big"><strong>${km(at.total)}</strong><span>in ${tt ? 'test areas' : 'habitat'} · ${len(at.length)}</span></div></button>` +
-        `<button type="button" class="opt orig ${S.option === 'orig' ? 'sel' : ''}" data-o="orig"><i></i><div><b>Original route</b><div class="sub">As uploaded or drawn</div>${bar(t.total)}</div><div class="big"><strong>${approx}${km(t.total)}</strong><span>in ${tt ? 'test areas' : 'habitat'} · ${len(t.length)}</span></div></button></div>`;
+        `<button type="button" class="opt orig ${S.option === 'orig' ? 'sel' : ''}" data-o="orig"><i></i><div><b>Original route</b><div class="sub">As uploaded or drawn${(S.route.roadFixes || []).length ? ', road crossings drivable' : ''}</div>${bar(t.total)}</div><div class="big"><strong>${approx}${km(t.total)}</strong><span>in ${tt ? 'test areas' : 'habitat'} · ${len(t.length)}</span></div></button></div>`;
     }
     // headline status
     const noAreas = tt && !(S.layers.walking.testAreas || []).length;
@@ -1385,6 +1435,11 @@
     if (t.outsideCoverage > 1) notes.push(['triangle-alert', `${len(t.outsideCoverage)} of this route is outside the area Athar has habitat data for (the Asab demo area). Habitat there is <b>not checked</b>.`]);
     if (t.startsOrEndsInside) notes.push(['triangle-alert', `The route starts or ends inside ${habNameOne()}. No detour can avoid crossing it there; the shortest crossing is suggested.`]);
     if (t.nogoEntered) notes.push(['ban', 'The route enters a no-go area or impassable dunes (purple on the route). A detour around it is suggested where possible.']);
+    const rf = S.route.roadFixes || [], rc = S.roadCheck || {};
+    if (rf.length) notes.push(['car', `<b>${rf.length === 1 ? 'Road crossing made drivable' : rf.length + ' road crossings made drivable'}</b> (${rf.map((f) => esc(f.road)).join(', ')}). A car can't go straight over, so the route goes ${rf.some((f) => f.via === 'roundabout') ? 'round the roundabout' : 'round at the junction'} and comes back on the other side (+${kmRoad(rf.reduce((x, f) => x + f.addedM, 0))}, dashed red = where it was drawn).`]);
+    if (rc.status === 'ok') (rc.unresolved || []).forEach((u) => notes.push(['triangle-alert', `<b>Road crossing not fixed: ${esc(u.road)}.</b> ${esc(u.reason)}. Check how to cross it before driving.`]));
+    if (rc.status === 'error') notes.push(['triangle-alert', '<b>Roads not checked.</b> The road map (OpenStreetMap) did not load, so a straight crossing of a major road may still be in the route.']);
+    if (rc.status === 'big') notes.push(['triangle-alert', '<b>Roads not checked.</b> The route covers too large an area to load the road map.']);
     if (t.on > 0) notes.push(['info', `<b>On existing track: low added impact.</b> ${approx}${km(t.on)} of the crossings run along existing tracks (dashed red). No detours are suggested there.`]);
     const tc = tt ? { notes: [] } : tripChecks();
     tc.notes.forEach(([ic, txt]) => notes.push([ic === 'sun' ? 'sun' : 'fuel', txt]));
