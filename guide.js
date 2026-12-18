@@ -75,6 +75,11 @@
 #guide .g-card.bottom{bottom:calc(14px + var(--sb,0px))}
 #guide .g-card.top{top:calc(14px + var(--st,0px))}
 #guide .g-card.mid{top:50%;transform:translate(-50%,-50%)}
+#guide .g-card{max-height:calc(100vh - 28px);overflow:auto}
+#guide .g-card.side-l,#guide .g-card.side-r{top:50%;transform:translateY(-50%);width:min(420px,calc(50vw - 30px))}
+#guide .g-card.side-l{left:14px}#guide .g-card.side-r{left:auto;right:14px}
+body:has(#guide:not([hidden])) #toast{visibility:hidden}
+@media (max-height:520px){#guide .g-card .g-pic svg{height:70px}#guide .g-card{padding:12px 14px 10px}#guide h3{font-size:18px}#guide p{font-size:15px}#guide .g-dots{margin:8px 0 6px}#guide .g-row button{min-height:42px}}
 #guide .g-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut,#51645f)}
 #guide .g-head button{font:inherit;font-weight:700;color:var(--green,#0b7a5c);background:none;border:0;padding:8px 4px;min-height:40px;cursor:pointer}
 #guide .g-pic{display:block;width:100%;border-radius:16px;margin:6px 0 10px;overflow:hidden;background:#efe3c8;line-height:0}#guide .g-pic svg{display:block;width:100%;height:auto}
@@ -114,16 +119,22 @@
     const back = g.querySelector('.g-back'); back.textContent = T('g_back'); back.style.visibility = i ? 'visible' : 'hidden';
     g.querySelector('.g-next').textContent = last ? T('g_done') : T('g_next');
     g.querySelector('.g-dots').innerHTML = steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
-    const paint = () => { bodyEl.innerHTML = (s.ill ? `<div class="g-pic">${ILL[s.ill]}</div>` : '') + `<h3 id="gT">${T('g_' + s.k + 't')}</h3><p>${T('g_' + s.k + 'b')}</p>` + (last ? `<p class="g-end">${T('g_end')}</p>` : ''); g.setAttribute('aria-labelledby', 'gT'); };
+    const paint = () => { bodyEl.innerHTML = (s.ill ? `<div class="g-pic">${ILL[s.ill]}</div>` : '') + `<h3 id="gT">${T('g_' + s.k + 't')}</h3><p>${T('g_' + s.k + 'b')}</p>` + (last ? `<p class="g-end">${T('g_end')}</p>` : ''); g.setAttribute('aria-labelledby', 'gT'); place(); };
     if (dir && !RM) { bodyEl.style.setProperty('--gx', (dir > 0 ? -24 : 24) * (ar() ? -1 : 1) + 'px'); bodyEl.classList.add('out'); setTimeout(() => { paint(); bodyEl.classList.remove('out'); }, 160); } else paint();
-    // point at the real button, or centre the card when there is nothing to point at
-    const r = s.t ? visible($(s.t)) : null;
+    place();
+  }
+  /* Point at the real button, or centre the card when there is nothing to point at. The card goes above or below the button;
+   * if that would cover it or not fit (a phone held sideways), it goes beside it instead. */
+  function place() {
+    const s = steps[i], r = s.t ? visible($(s.t)) : null;
     g.classList.toggle('has-ring', !!r); ring.hidden = !r;
-    card.classList.remove('top', 'bottom', 'mid');
-    if (r) { const pad = 8, sq = r.width < 90 && r.height < 90; const w = r.width + pad * 2, h = r.height + pad * 2;
-      Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: w + 'px', height: h + 'px', borderRadius: sq ? '999px' : '22px' });
-      card.classList.add(r.top + r.height / 2 > innerHeight / 2 ? 'top' : 'bottom');
-    } else card.classList.add('mid');
+    card.classList.remove('top', 'bottom', 'mid', 'side-l', 'side-r');
+    if (!r) return card.classList.add('mid');
+    const pad = 8, sq = r.width < 90 && r.height < 90, w = r.width + pad * 2, h = r.height + pad * 2;
+    Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: w + 'px', height: h + 'px', borderRadius: sq ? '999px' : '22px' });
+    card.classList.add(r.top + r.height / 2 > innerHeight / 2 ? 'top' : 'bottom');
+    const c = card.getBoundingClientRect(), hit = !(r.right + pad < c.left || r.left - pad > c.right || r.bottom + pad < c.top || r.top - pad > c.bottom);
+    if (hit || c.top < 0 || c.bottom > innerHeight) { card.classList.remove('top', 'bottom'); card.classList.add(r.left + r.width / 2 > innerWidth / 2 ? 'side-l' : 'side-r'); }
   }
   function go(d) { const j = i + d; if (j < 0) return; if (j >= steps.length) return close(true); i = j; render(d); }
   function open(r, force) {

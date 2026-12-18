@@ -56,12 +56,20 @@
     const paths = lines.map((l) => X.ll(E.tpSimplify(X.utm(l), 150)).map((p) => p.map((v) => +v.toFixed(4)))).filter((l) => l.length > 1); const key = JSON.stringify(paths); if (hc.has(key)) return hc.get(key);
     try {
       const F = []; for (let off = 0; off < 12000; off += 2000) { const j = await get(EAD, { method: 'POST', body: new URLSearchParams({ where: '1=1', geometry: JSON.stringify({ paths, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPolyline', inSR: 4326, outSR: 4326, distance: 1600, units: 'esriSRUnit_Meter', outFields: 'OBJECTID,HABITATSUBTYPE', geometryPrecision: 6, resultOffset: off, resultRecordCount: 2000, f: 'geojson' }) }, 20000); if (j.error || !j.features) throw new Error('EAD'); F.push(...j.features); if (j.features.length < 2000) break; }
-      const r = { features: F, exact: true }; hc.set(key, r); return r;
+      const r = { features: F, exact: true, live: true }; hc.set(key, r); return r;
     } catch (e) {
       if (b[0] >= 54.23 && b[2] <= 54.62 && b[1] >= 22.85 && b[3] <= 23.55) { try { await X.script('asab_exact.js'); return { features: window.ATHAR_ASAB.features.filter((f) => hits(f, b)), exact: true }; } catch (_) { /* fall through */ } }
       return { features: (await X.overview()).filter((f) => hits(f, b)), exact: false };
     }
   };
+  /* For the 3D box: do not wait long for the live EAD server. After `ms` the box opens with the copy kept in the app
+   * (exact Asab layer, or the simplified emirate-wide one); if the live answer comes later, `late` redraws with it. */
+  X.habitatLocal = async (lines) => { const b = boxOf(lines, 0.02);
+    if (b[0] >= 54.23 && b[2] <= 54.62 && b[1] >= 22.85 && b[3] <= 23.55) { try { await X.script('asab_exact.js'); return { features: window.ATHAR_ASAB.features.filter((f) => hits(f, b)), exact: true }; } catch (_) { /* fall through */ } }
+    return { features: (await X.overview()).filter((f) => hits(f, b)), exact: false }; };
+  X.habitatFast = (lines, ms, late) => { let first = true; const live = X.habitat(lines).then((r) => { if (!first && r && r.live && late) late(); first = false; return r; });
+    const quick = new Promise((y) => setTimeout(() => { if (first) { first = false; y(X.habitatLocal(lines)); } }, ms));
+    return Promise.race([live, quick]); };
   // ---- elevation
   X.DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'; const tc = new Map();
   const tile = (z, x, y) => { const k = z + '/' + x + '/' + y; if (!tc.has(k)) tc.set(k, (async () => { const r = await fetch(X.DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y)); if (!r.ok) throw new Error('dem'); const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0); const d = g.getImageData(0, 0, 256, 256).data, h = new Float32Array(65536); for (let i = 0; i < 65536; i++) h[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768; return h; })().catch((e) => { tc.delete(k); throw e; })); return tc.get(k); };
