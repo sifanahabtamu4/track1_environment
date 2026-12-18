@@ -205,3 +205,9 @@ body.offline #brand::after{content:'';display:inline-block;width:8px;height:8px;
 .fx-gci{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;font-size:14.500px;line-height:1.35;cursor:pointer}
 .fx-gci input{width:22px;height:22px;flex:none;margin:0;accent-color:#0b7a5c}
 .fx-terr.t-same{background:#e3f1ea;color:#0b5c44}
+/* names on hover (laptop) */
+#fxTip{position:fixed;z-index:90;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:9px;background:rgba(18,35,31,.94);color:#fff;font-size:13px;font-weight:650;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+#fxTip[hidden]{display:none}
+#cShare svg{width:22px;height:22px}
+#cShare[hidden]{display:none}
+body.trip #cShare{display:none}

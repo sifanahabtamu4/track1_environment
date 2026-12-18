@@ -141,7 +141,7 @@
     return `<div class="fx-convoy" data-b="${before}" data-a="${after}"><div class="fx-cv-top"><b>${T('convoy')}</b><span class="fx-step"><button data-d="-1" aria-label="${T('fewer')}">−</button><output>${n}</output><button data-d="1" aria-label="${T('more')}">+</button></span><small>${T('cars')}</small></div>
       <p class="fx-unit">${T('vkmLong')}</p><div class="big"><div><b class="r">${vnum(before, n)}</b><small>${T('withoutA')}</small></div><div><b class="g">${vnum(after, n)}</b><small>${T('withA')}</small></div>${before - after > 1 ? `<div><b class="g">${vnum(before - after, n)}</b><small>${T('avoided')}</small></div>` : ''}</div><p class="fx-fine">${T('convoyNote')}</p></div>`; }
   function convoyWire(root) { const e = root.querySelector('.fx-convoy'); if (!e) return; e.querySelectorAll('[data-d]').forEach((btn) => (btn.onclick = (ev) => { ev.stopPropagation(); const n = Math.max(1, Math.min(99, store.get('cars', 10) + +btn.dataset.d)); store.set('cars', n); const neu = document.createElement('div'); neu.innerHTML = convoyHtml(+e.dataset.b, +e.dataset.a); e.replaceWith(neu.firstElementChild); convoyWire(root); })); }
-  function onCard(p, b, pen) { if (!p) return; try { groundCard(p, b, pen); } catch (e) {} if (p.offIn < 1) return; const after = pen ? p.after.ins : p.acc.size ? A2.revised(p, p.acc).ins : p.offIn, sh_ = b.querySelector('[data-a=share]'), row = sh_ && sh_.closest('.two'); if (!row) return; row.insertAdjacentHTML('beforebegin', convoyHtml(p.offIn, Math.max(0, after))); convoyWire(b); }
+  function onCard(p, b, pen) { setTimeout(shareOrb, 0); if (!p) return; try { groundCard(p, b, pen); } catch (e) {} if (p.offIn < 1) return; const after = pen ? p.after.ins : p.acc.size ? A2.revised(p, p.acc).ins : p.offIn, sh_ = b.querySelector('[data-a=share]'), row = sh_ && sh_.closest('.two'); if (!row) return; row.insertAdjacentHTML('beforebegin', convoyHtml(p.offIn, Math.max(0, after))); convoyWire(b); }
 
   function groundCard(p, b, pen) { terrainRows(p, b); steepNote(p, b, pen); const sh_ = b.querySelector('[data-a=share]'), row = sh_ && sh_.closest('.two'); if (!row) return; const h = mapCheckHtml(p) + checklistHtml(p); if (h) { row.insertAdjacentHTML('beforebegin', h); checklistWire(p, b); } }
   // ================================================================ 3c. ground: terrain of each detour, satellite check of the old map, leader checklist
@@ -272,6 +272,35 @@
 
 
   const lb = $('langBtn'); if (lb) lb.addEventListener('click', () => setTimeout(badge, 0));
+  // ================================================================ 7. names on hover (mouse), and Share route always in reach
+  /* Laptops: resting the mouse on an icon button for a moment shows its name, in the app's language. Keyboard focus shows it
+   * too. Phones have no hover, so nothing changes there. */
+  const TIP = { cCompass: 'tip_compass', c3d: 'tip_3d', cBox: 'tip_box', cLayers: 'tip_layers', cNight: 'tip_night', cLoc: 'tip_loc', cRep: 'repT', cMon: 'm_layer', cShare: 'share',
+    modeOrb: 'tip_mode', addOrb: 'tip_add', roleBtn: 'roleT', langBtn: 'tip_lang', guideBtn: 'tip_guide', recenter: 'recenter', swap: 'tip_swap' };
+  const tipEl = document.createElement('div'); tipEl.id = 'fxTip'; tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true; document.body.appendChild(tipEl);
+  let tipT = 0, tipFor = null; const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const iconOnly = (b) => (b.textContent || '').trim().length <= 3;
+  function tipText(b) { const k = TIP[b.id]; const t = k && window.ATHAR_T[S.lang][k] ? T(k) : b.getAttribute('aria-label') || b.getAttribute('title') || ''; return t.trim(); }
+  function showTip(b) { const t = tipText(b); if (!t) return; tipEl.textContent = t; tipEl.dir = ar() ? 'rtl' : 'ltr'; tipEl.hidden = false; const r = b.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    let x, y; if (r.left > innerWidth * 0.6) { x = r.left - w - 10; y = r.top + r.height / 2 - h / 2; } else if (r.top > innerHeight * 0.6) { x = r.left + r.width / 2 - w / 2; y = r.top - h - 10; } else { x = r.right + 10; y = r.top + r.height / 2 - h / 2; }
+    tipEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, x)) + 'px'; tipEl.style.top = Math.max(6, Math.min(innerHeight - h - 6, y)) + 'px'; tipFor = b; }
+  const hideTip = () => { clearTimeout(tipT); tipEl.hidden = true; tipFor = null; };
+  const tipTarget = (e) => { const b = e.target && e.target.closest && e.target.closest('button, [role=button]'); return b && (TIP[b.id] || (iconOnly(b) && (b.getAttribute('aria-label') || b.getAttribute('title')))) ? b : null; };
+  document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !fine.matches) return; const b = tipTarget(e); if (!b || b === tipFor) return; hideTip(); tipT = setTimeout(() => showTip(b), 450); });
+  document.addEventListener('pointerout', (e) => { const b = tipTarget(e); if (b && !b.contains(e.relatedTarget)) hideTip(); });
+  document.addEventListener('focusin', (e) => { const b = tipTarget(e); if (b && b.matches(':focus-visible')) showTip(b); });
+  ['focusout', 'pointerdown', 'scroll', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, hideTip, { capture: true, passive: true }));
+
+  /* Share route: a button in the right-hand column whenever a route is on the map (not during a trip). If detours still
+   * wait for a decision, it says so and opens the card, so followers only ever get the route the leader approved. */
+  const so = document.createElement('button'); so.id = 'cShare'; so.className = 'orb glass'; so.hidden = true;
+  so.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.500" r="2.600" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="6" cy="12" r="2.600" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="18" cy="18.500" r="2.600" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M8.300 10.800l7.400-4.100M8.300 13.200l7.400 4.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  $('ctl').insertBefore(so, orb);
+  function shareOrb() { const p = A2.cur(), c = $('card'); so.hidden = !p || !c || c.hidden || !!S.trip; so.setAttribute('aria-label', T('share')); }
+  so.onclick = () => { const p = A2.cur(); if (!p) return shareOrb(); if (A2.pending && A2.pending(p)) { toast(T('shareFirst')); S.min = false; A2.card(); return; } shareSheet(); };
+  new MutationObserver(shareOrb).observe($('card'), { attributes: true, attributeFilter: ['hidden', 'class'] }); shareOrb();
+  if (lb) lb.addEventListener('click', () => setTimeout(shareOrb, 0));
+
   window.ATHAR_FX = { holdBack, afterUse, mapCheck, terrainOf, shareSheet, onReport, onCard, roleSheet, followSheet, langSheet, newReport, listReports, routeCode, decPart };
   addEventListener('hashchange', openShared); load(); openShared(); if (!navigator.onLine) document.body.classList.add('offline');
 })();
