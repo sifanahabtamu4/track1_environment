@@ -11,6 +11,12 @@
 
 Off-road driving is a major weekend and festival activity in Al Dhafra, and convoys often drive straight across Critical Habitat: the desert shrubland mapped by the Environment Agency – Abu Dhabi (EAD layer 147, 13,829 areas, about 7,130 km² across the emirate). Vehicle tracks crush shrubs and compact the soil, and fines only come after the damage. Drivers have no tool that shows them, before and during a trip, where the protected plants are and how to go round them.
 
+Why it matters now:
+
+- **Many visitors in the desert:** Liwa International Festival 2026 ran for 23 days in Al Dhafra and welcomed more than 700,000 visitors ([Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/)); the next edition runs from 11 December 2026 to 2 January 2027.
+- **Tracks damage desert plants and soil:** in a Saudi desert meadow (Raudhat Khuraim), vehicle tracks had 60.7% bare ground and 38% higher soil bulk density than undisturbed vegetation ([study on PubMed](https://www.pubmed.gov/31516348/)).
+- **The damage is hard to undo:** about Al Barqa, a sensitive site in Al Dhafra, EAD states that "any damage caused by vehicles or encroachments cannot be repaired or rehabilitated" ([Gulf Today, October 2026](https://www.gulftoday.ae/news/2026/10/09/company-fined-dhs150000-for-damaging-natural-habitat-in-abu-dhabi)).
+
 ## Who it is for
 
 - **Convoy leaders** (clubs, friends, tour guides) who plan a route that 10–20 cars will follow.
@@ -25,12 +31,20 @@ Off-road driving is a major weekend and festival activity in Al Dhafra, and conv
 4. **Warn while driving** with sound, vibration and voice (English or Arabic) before plants and no-entry areas; works without signal after the first visit.
 5. **Measure and monitor:** trip report, convoy impact, photo field reports, and a monthly satellite check of whether the 2011–13 plant map still holds.
 
+## What exists, and what is new in Athar
+
+Apps already show protected areas or trail status: Desert Maps, an offline desert navigator for the Gulf, added protected-area boundaries ([App Store](https://apps.apple.com/lc/app/desert-maps-navigator-offline/id6741031623)); the Ministry of Climate Change and Environment's GeoEnvAE app maps protected areas across the UAE ([App Store](https://apps.apple.com/iq/app/geoenvae/id1291292693)); and onX Offroad shows which trails are open or closed in the USA ([App Store](https://apps.apple.com/us/app/-/id1475112177)). These show where areas are. We found no tool that checks a driver's **own route** against EAD's Critical Habitat map, measures the distance on protected plants, suggests the **smallest detours** for the leader to accept one by one, and passes the checked route to the **whole convoy** by QR code with warnings in Arabic or English.
+
 ## Measured result on a real recorded drive (Asab to Hameem)
 
 | | Original route | With Athar's detours |
 |---|---|---|
 | Distance on protected habitat | 7.16 km | 0.90 km (−87%) |
 | Route length | 106.1 km | 108.8 km (+2.5%) |
+
+With all 11 suggested detours accepted. Re-checked in the final app on 18 Dec 2026: the same figures (7.16 km → 0.90 km; 2.68 km longer). Detours that look steeper than the stretch of route they replace are not added by "Use all", so the leader checks them first.
+
+Second real route: DCT Abu Dhabi's official Hameem Loop (54.9 km) crosses no mapped protected plants, and Athar marks it safe with no detours, so it does not raise warnings on a route that avoids the habitat.
 
 For a 10-car convoy following the same line this is about 63 vehicle-km kept off protected plants on one trip (an exposure estimate, not measured damage). Satellite check (Sentinel-2, Feb–Apr 2025–26): all 18 plant areas this drive crosses are still greener than the sand around them, and 949 of 959 in the Asab area.
 
@@ -70,7 +84,7 @@ OpenStreetMap contributors (OpenFreeMap, Valhalla at FOSSGIS, OSRM, Photon); pla
 
 ## About the commit history
 
-The app was built by the team: the first commits (japistud12-cmyk) are Japi's published app, the later ones are Saron's. Two commits titled "Update satellite flags" are made by the team's own GitHub Action (`.github/workflows/satellite-flags.yml`, set up by Saron), which saves the monthly satellite results; they show as "athar-satellite-bot".
+The app was built by the team: the first commits (japistud12-cmyk) are Japi's published app, the later ones are Saron's. Two commits titled "Update satellite flags" are made by the team's own GitHub Action (`.github/workflows/satellite-flags.yml`, set up by Saron), which saves the monthly satellite results; they show as "athar-satellite-bot". Sifana Habtamu's commits move the Milestone 3 app into `milestone3/`, bring the final app into this repository with its full history, and add the first-use guide and fixes. Commits authored "Claude" (14–15 Dec, Milestone 3) were made with an AI coding assistant (Claude Code) operated by Sifana Habtamu, and reviewed and merged by her through pull requests #1 to #5.
 
 ## Feature details: added on 18 Dec 2026 (features.js, sw.js)
 
