@@ -1,6 +1,6 @@
 # Athar: try it in 2 minutes
 
-**Live app:** https://saronaraya97-code.github.io/athar-app/ (phone or laptop, no sign-in)
+**Live app:** https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in)
 
 **Video (2–3 min):** _link to be added_
 

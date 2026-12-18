@@ -2,7 +2,7 @@
 
 **Keeps off-road convoys in Al Dhafra off protected desert plants.** Team TriplePoint, Tatweer Hackathon Edition 2, Track 1: Environment.
 
-- **Live app:** https://saronaraya97-code.github.io/athar-app/ (phone or laptop, no sign-in)
+- **Live app:** https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in)
 - **Try it in 2 minutes:** [DEMO.md](DEMO.md)
 - **Demo video:** _link to be added_
 - **Licence:** [LICENSE](LICENSE) (MIT for the team's code; data and libraries keep their own terms)
