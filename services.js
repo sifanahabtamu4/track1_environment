@@ -1,6 +1,6 @@
 /* Athar data services. All are free and need no key:
  *  search      Photon (OpenStreetMap) + Esri       routing     Valhalla at openstreetmap.de, OSRM as fallback
- *  habitat     EAD layer 147, live and exact       elevation   Terrain tiles (SRTM and others, about 30 m)
+ *  habitat     EAD critical habitat: shrubland (147), tree cover (148), burqas (132) avoided; wadis, gravel plains, lithified dunes, protected areas measured       elevation   Terrain tiles (SRTM and others, about 30 m)
  *  animals     GBIF records, threatened species, position rounded to about 2 km */
 (function () {
   'use strict';
@@ -51,12 +51,25 @@
   let ovF = null; X.overview = async () => { if (ovF) return ovF; await X.script('habitat_overview.js'); ovF = window.ATHAR_HAB.map((P) => ({ type: 'Feature', id: P[0], properties: {}, geometry: { type: 'Polygon', coordinates: P.slice(1).map((a) => { let x = 0, y = 0; const r = []; for (let k = 0; k < a.length; k += 2) { x += a[k]; y += a[k + 1]; r.push([x / 1e4, y / 1e4]); } return r; }) } })); window.ATHAR_HAB = null; return ovF; };
   const boxOf = (L, pad) => { let a = 999, b = 999, c = -999, d = -999; L.forEach((p) => p.forEach((q) => { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); })); return [a - pad, b - pad, c + pad, d + pad]; }; X.boxOf = boxOf;
   const hits = (f, b) => { for (const P of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) { const q = boxOf([P[0]], 0); if (q[0] <= b[2] && q[2] >= b[0] && q[1] <= b[3] && q[3] >= b[1]) return true; } return false; };
+  /* EAD critical habitat types besides the shrubland layer. 'avoid' kinds join the detour search; 'note' kinds are only measured
+   * and listed on the receipt (too large or not plants: a detour round them is not sensible). Same public services, no key. */
+  const ADSDI = 'https://arcgis.sdi.abudhabi.ae/agspublish/rest/services/OpenData/ADSDI_OpenData/MapServer/', ECH = 'https://edp.ead.ae/server/rest/services/Enviroportal/Critical_Habitats/MapServer/';
+  X.KINDS = [
+    { k: 'shrub', avoid: true }, { k: 'tree', avoid: true, url: ADSDI + '148/query' }, { k: 'burqa', avoid: true, url: ADSDI + '132/query' },
+    { k: 'wadi', url: [ECH + '4/query', ECH + '5/query'] }, { k: 'gravel', url: [ECH + '7/query', ECH + '8/query'] }, { k: 'lith', url: ECH + '12/query' }, { k: 'pa', url: ADSDI + '127/query', name: 'NAME_EN' },
+  ];
+  const along = async (url, paths, buf, fields) => { const F = []; for (let off = 0; off < 8000; off += 2000) { const j = await get(url, { method: 'POST', body: new URLSearchParams({ where: '1=1', geometry: JSON.stringify({ paths, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPolyline', inSR: 4326, outSR: 4326, distance: buf, units: 'esriSRUnit_Meter', outFields: fields || 'OBJECTID', geometryPrecision: 6, resultOffset: off, resultRecordCount: 2000, f: 'geojson' }) }, 25000); if (j.error || !j.features) throw new Error('EAD'); F.push(...j.features); if (j.features.length < 2000) break; } return F; };
+  const pathsOf = (lines, tol) => lines.map((l) => X.ll(E.tpSimplify(X.utm(l), tol)).map((p) => p.map((v) => +v.toFixed(4)))).filter((l) => l.length > 1);
+  /** Extra layers for one set of lines: { kind: features }. A layer that does not answer is left out and named in .failed. */
+  const sc = new Map(); X.screen = async (lines, kinds) => { const paths = pathsOf(lines, 60), key = JSON.stringify([paths, kinds]); if (sc.has(key)) return sc.get(key); const o = { failed: [] };
+    await Promise.all(X.KINDS.filter((d) => d.url && (!kinds || kinds.includes(d.k))).map(async (d) => { try { const L = await Promise.all([].concat(d.url).map((u) => along(u, paths, 200, d.name ? 'OBJECTID,' + d.name : 'OBJECTID'))); o[d.k] = L.flat().map((f) => Object.assign(f, { properties: Object.assign(f.properties || {}, { k: d.k }) })); } catch (e) { o.failed.push(d.k); } }));
+    if (!o.failed.length) sc.set(key, o); return o; };
   X.habitat = async (lines) => { // -> {features, exact}
     const b = boxOf(lines, 0.02); if (b[2] < 51.5 || b[0] > 55.95 || b[3] < 22.5 || b[1] > 25) return { features: [], exact: true, outside: true };
     const paths = lines.map((l) => X.ll(E.tpSimplify(X.utm(l), 150)).map((p) => p.map((v) => +v.toFixed(4)))).filter((l) => l.length > 1); const key = JSON.stringify(paths); if (hc.has(key)) return hc.get(key);
     try {
       const F = []; for (let off = 0; off < 12000; off += 2000) { const j = await get(EAD, { method: 'POST', body: new URLSearchParams({ where: '1=1', geometry: JSON.stringify({ paths, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPolyline', inSR: 4326, outSR: 4326, distance: 1600, units: 'esriSRUnit_Meter', outFields: 'OBJECTID,HABITATSUBTYPE', geometryPrecision: 6, resultOffset: off, resultRecordCount: 2000, f: 'geojson' }) }, 20000); if (j.error || !j.features) throw new Error('EAD'); F.push(...j.features); if (j.features.length < 2000) break; }
-      const r = { features: F, exact: true, live: true }; hc.set(key, r); return r;
+      F.forEach((f) => (f.properties = Object.assign(f.properties || {}, { k: 'shrub' }))); const more = await X.screen(lines, ['tree', 'burqa']); ['tree', 'burqa'].forEach((k) => more[k] && F.push(...more[k])); const r = { features: F, exact: true, live: true, failed: more.failed }; if (!more.failed.length) hc.set(key, r); return r;
     } catch (e) {
       if (b[0] >= 54.23 && b[2] <= 54.62 && b[1] >= 22.85 && b[3] <= 23.55) { try { await X.script('asab_exact.js'); return { features: window.ATHAR_ASAB.features.filter((f) => hits(f, b)), exact: true }; } catch (_) { /* fall through */ } }
       return { features: (await X.overview()).filter((f) => hits(f, b)), exact: false };
