@@ -4,6 +4,7 @@
 
 - **Live app:** https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in)
 - **Try it in 2 minutes:** [DEMO.md](DEMO.md)
+- **Latest update (18 Dec 2026):** [UPDATE_18_DEC.md](UPDATE_18_DEC.md): clear way out of protected areas, detour offered on the driver's own route, steadier voice warnings
 - **Demo video:** _link to be added_
 - **Licence:** [LICENSE](LICENSE) (MIT for the team's code; data and libraries keep their own terms)
 
