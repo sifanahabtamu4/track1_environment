@@ -1,0 +1,39 @@
+# Updates the satellite flags in the app (monitor_data.json) once a month, and on demand from the Actions tab.
+# Needs one repository secret, EE_KEY: the JSON key of a Google Cloud service account with the roles
+# "Earth Engine Resource Writer" and "Service Usage Consumer" in the Earth Engine project.
+name: Satellite flags
+
+on:
+  schedule:
+    - cron: '17 23 4 * *'   # 23:17 UTC on the 4th = 03:17 on the 5th of every month in the UAE
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: satellite-flags
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install earthengine-api
+      - name: Run the satellite analysis
+        env:
+          EE_KEY: ${{ secrets.EE_KEY }}
+          EE_PROJECT: analog-period-474910-r4
+          HAB_ASSET: projects/analog-period-474910-r4/assets/habitat_asab
+        run: python monitor/run_monitor.py
+      - name: Save the new flags to the app
+        run: |
+          git config user.name "athar-satellite-bot"
+          git config user.email "athar-satellite-bot@users.noreply.github.com"
+          git add monitor_data.json monitor_patches.json
+          if git diff --cached --quiet; then echo "No change"; else git commit -m "Update satellite flags ($(date -u +%Y-%m-%d))" && git push; fi

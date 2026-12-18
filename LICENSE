@@ -1,0 +1,31 @@
+MIT License
+
+Copyright (c) 2026 Team TriplePoint (Tatweer Hackathon Edition 2)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+This licence covers the team's own code only. Third-party parts keep their own terms:
+
+- MapLibre GL JS (BSD-3-Clause), three.js (MIT), proj4js (MIT),
+  qrcode-generator by Kazuhiko Arase (MIT, see qrcode-LICENSE.txt), Inter font (OFL-1.1).
+- Map and data sources are credited in the app and in README.md. In particular:
+  EAD Critical Habitat layer 147 via ADSDI (Environment Agency - Abu Dhabi; its terms of use
+  apply to the habitat data in asab_exact.js and habitat_overview.js), OpenStreetMap data
+  (ODbL), and Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0, non-commercial use only).

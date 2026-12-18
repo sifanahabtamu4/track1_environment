@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+  <meta name="theme-color" content="#174a6b">
+  <meta name="description" content="Athar finds a desert route that keeps off protected plants.">
+  <title>Athar</title>
+  <meta property="og:title" content="Athar">
+  <meta property="og:description" content="A desert route that keeps off protected plants.">
+  <link rel="icon" href="falcon.webp">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="maplibre-gl.css">
+  <link rel="stylesheet" href="style.css?v=20261218i">
+</head>
+<body class="intro-on">
+  <div id="map" aria-label="Map"></div>
+  <svg id="ov" aria-hidden="true"></svg>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- where to -->
+  <section id="search" class="glass" aria-label="Plan a trip">
+    <div class="brandrow"><button id="brand" aria-label="Athar home"><img src="falcon.webp" alt=""><b>ATHAR</b></button><button id="langBtn" class="txt" aria-label="Language">عربي</button></div>
+    <div class="fields" id="fields">
+      <i class="rail" aria-hidden="true"></i>
+      <label class="f"><span class="dot a"></span><input id="from" autocomplete="off" enterkeyhint="search"><button class="x" data-x="from" aria-label="Clear"></button></label>
+      <label class="f"><span class="dot b"></span><input id="to" autocomplete="off" enterkeyhint="search"><button class="x" data-x="to" aria-label="Clear"></button></label>
+      <button id="swap" aria-label="Swap start and end"></button>
+    </div>
+    <div id="sug" role="listbox"></div>
+  </section>
+
+  <!-- map controls -->
+  <nav id="ctl" aria-label="Map controls">
+    <button id="cCompass" class="orb glass" aria-label="Face north"><span id="needle"></span></button>
+    <button id="c3d" class="orb glass" aria-label="Tilt to 3D"><b>3D</b></button>
+    <button id="cBox" class="orb glass" aria-label="3D box"></button>
+    <button id="cLayers" class="orb glass" aria-label="Map layers"></button>
+    <button id="cNight" class="orb glass" aria-label="Day or night"></button>
+    <button id="cLoc" class="orb glass" aria-label="My location"></button>
+  </nav>
+  <div id="layers" class="pop glass" hidden></div>
+
+  <div id="coach" class="glass" role="status" hidden></div>
+  <section id="box" class="glass" aria-label="3D box" hidden><div id="boxV"></div><button id="boxE" aria-label="Bigger or smaller"></button><button id="boxX" aria-label="Close"></button></section>
+
+  <!-- trip head-up display -->
+  <div id="hud" class="glass" hidden><div id="hudIc"></div><div class="t"><b id="hudMain"></b><small id="hudSub"></small></div></div>
+  <div id="near" hidden><div class="pic"><img id="nearImg" alt=""><span id="nearBadge"></span></div><div class="t"><b id="nearMain"></b><span id="nearDist"></span><small id="nearSub"></small></div><i id="nearBar"></i></div>
+
+  <!-- bottom: card + dock -->
+  <div id="bottom">
+    <div id="card" class="glass" hidden><div id="grab"><i></i></div><button id="cap"></button><div id="cardBody"></div></div>
+    <button id="recenter"></button>
+    <div id="dock">
+      <div class="fan" id="modeFan"><button class="orb xl glass" id="modeOrb" aria-haspopup="true" aria-expanded="false"></button><div class="petals" id="modePetals"></div></div>
+      <div id="tripbar"></div>
+      <button id="go" class="cta" hidden></button>
+      <div class="fan end" id="addFan"><button class="orb xl glass" id="addOrb" aria-haspopup="true" aria-expanded="false"></button><div class="petals" id="addPetals"></div></div>
+    </div>
+  </div>
+  <div id="edit" class="glass" role="toolbar" aria-label="Change this item" hidden></div>
+  <div id="toast" class="glass" role="status" hidden></div>
+  <input type="file" id="file" accept=".gpx,.kml,application/gpx+xml" hidden>
+
+  <!-- opening -->
+  <div id="intro" aria-label="Athar">
+    <div class="sky"></div><i class="sunglow"></i><div class="land"></div>
+    <div class="logo"><svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".35" stop-color="#e9bd62"/><stop offset=".6" stop-color="#b9801f"/><stop offset="1" stop-color="#f3d48c"/></linearGradient></defs><path class="r2" d="M128 52A168 168 0 0 0 150 360"/><path class="r1" d="M318 78A168 168 0 1 0 250 372"/></svg><img class="bird" src="falcon.webp" alt=""></div>
+    <div class="word"><h1 aria-label="Athar"><span>A</span><span>T</span><span>H</span><span>A</span><span>R</span></h1><p id="introTag"></p>
+      <svg class="trace" viewBox="0 0 320 40" aria-hidden="true"><path d="M4 20C60 2 96 36 160 22S262 4 296 18"/></svg><i class="pin" id="introPin"></i></div>
+  </div>
+
+  <script src="proj4.js"></script>
+  <script src="geo.js"></script><script src="engine.js"></script><script src="live.js"></script><script src="roads.js"></script>
+  <script src="keys.js?v=20261218i"></script>
+  <script src="maplibre-gl.js"></script><script src="layer3d.js?v=20261218i"></script>
+  <script src="circuits.js"></script>
+  <script src="i18n.js?v=20261218i"></script><script src="services.js?v=20261218i"></script><script src="app.js?v=20261218i"></script>
+  <script src="qrcode.js"></script><script src="features.js?v=20261218i"></script>
+</body>
+</html>
