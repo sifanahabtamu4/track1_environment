@@ -71,22 +71,22 @@
 #guide.has-ring .g-dim{background:transparent}
 #guide .g-ring::after{content:'';position:absolute;inset:-10px;border-radius:inherit;border:3px solid #fff;opacity:0;animation:gPulse 1.8s ease-out infinite}
 @keyframes gPulse{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
-#guide .g-card{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:#fff;color:var(--ink,#12231f);border-radius:24px;padding:16px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);touch-action:pan-y}
+#guide .g-card{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:var(--solid,#fff);color:var(--ink,#12231f);border:1px solid var(--edge,transparent);border-radius:24px;padding:16px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);touch-action:pan-y}
 #guide .g-card.bottom{bottom:calc(14px + var(--sb,0px))}
 #guide .g-card.top{top:calc(14px + var(--st,0px))}
 #guide .g-card.mid{top:50%;transform:translate(-50%,-50%)}
 #guide .g-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut,#51645f)}
 #guide .g-head button{font:inherit;font-weight:700;color:var(--green,#0b7a5c);background:none;border:0;padding:8px 4px;min-height:40px;cursor:pointer}
 #guide .g-pic{display:block;width:100%;border-radius:16px;margin:6px 0 10px;overflow:hidden;background:#efe3c8;line-height:0}#guide .g-pic svg{display:block;width:100%;height:auto}
-#guide h3{margin:4px 0 6px;font-size:21px;line-height:1.25}
-#guide p{margin:0;font-size:16px;line-height:1.5}
+#guide h3{margin:4px 0 6px;font-size:21px;line-height:1.25;color:var(--ink,#12231f)}
+#guide p{margin:0;font-size:16px;line-height:1.5;color:var(--ink,#12231f)}
 #guide .g-end{margin-top:10px;font-size:14px;color:var(--mut,#51645f)}
 #guide .g-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 10px}
-#guide .g-dots i{width:8px;height:8px;border-radius:50%;background:rgba(18,35,31,.2);transition:all .25s}
+#guide .g-dots i{width:8px;height:8px;border-radius:50%;background:var(--line,rgba(18,35,31,.2));transition:all .25s}
 #guide .g-dots i.on{width:22px;border-radius:4px;background:var(--green,#0b7a5c)}
 #guide .g-row{display:flex;gap:10px}
 #guide .g-row button{flex:1;min-height:48px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;border:0;cursor:pointer}
-#guide .g-back{background:rgba(18,35,31,.07);color:var(--ink,#12231f)}
+#guide .g-back{background:var(--fill,rgba(18,35,31,.07));color:var(--ink,#12231f)}
 #guide .g-next{background:var(--green,#0b7a5c);color:#fff}
 #guide .g-read{display:inline-flex;align-items:center;gap:6px}
 #guide .g-read svg{width:18px;height:18px}
