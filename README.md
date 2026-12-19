@@ -1,112 +1,161 @@
-# Athar
+# Athar أثر
 
-**Keeps off-road convoys in Al Dhafra off protected desert plants.** Team TriplePoint, Tatweer Hackathon Edition 2, Track 1: Environment.
+**Athar keeps off-road convoys in Al Dhafra off protected desert plants.** It checks a route against the Environment Agency – Abu Dhabi (EAD) Critical Habitat map, suggests short detours, shares the checked route with the whole convoy, and warns the driver by voice on the way.
 
-- **Project page (app, report, Drive folder):** https://sifanahabtamu4.github.io/track1_environment/home/
-- **Live app:** https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in)
-- **Try it in 2 minutes:** [DEMO.md](DEMO.md)
-- **Latest update (18 Dec 2026):** [UPDATE_18_DEC.md](UPDATE_18_DEC.md): clear way out of protected areas, detour offered on the driver's own route, steadier voice warnings
-- **Demo video:** _link to be added_
-- **Licence:** [LICENSE](LICENSE) (MIT for the team's code; data and libraries keep their own terms)
+Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
+
+| | |
+|---|---|
+| **Live app** | https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in, no install) |
+| **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes) |
+| **Try it in 2 minutes** | [DEMO.md](DEMO.md) |
+| **Route bulletin** | [Four official DCT routes measured against EAD habitat](https://sifanahabtamu4.github.io/track1_environment/audit.html) |
+| **Page for judges** | [judges.html](https://sifanahabtamu4.github.io/track1_environment/judges.html) |
+| **Milestone 3 version** | [milestone3/](milestone3/) |
+
+<p>
+<img src="img/readme/route-check.webp" width="19%" alt="Route checked against EAD habitat, 13.7 km on habitat">
+<img src="img/readme/detour.webp" width="19%" alt="One detour: red is the old line through ghaf trees, blue is Athar's detour">
+<img src="img/readme/receipt.webp" width="19%" alt="Route receipt: 8.11 km kept off habitat">
+<img src="img/readme/share.webp" width="19%" alt="QR code to share the route with the convoy">
+<img src="img/readme/warning.webp" width="19%" alt="Spoken warning: You are on protected plants, follow the blue dashes out">
+</p>
+
+## Results at a glance
+
+| Route | Habitat crossed | With Athar | Extra driving |
+|---|---|---|---|
+| **Al Remah**, official DCT route, 95.1 km (live app, 19 Dec 2026) | 13.71 km | **5.60 km** with the 11 detours "Use all" adds (−59%) · 1.07 km if all 15 are passable (−92%) | +165 m · +1.24 km |
+| **Asab to Hameem**, a real recorded drive, 106.1 km | 7.16 km | **0.90 km** with all 11 detours (−87%) | +2.68 km (+2.5%) |
+| **All four published DCT routes**, 411.89 km ([bulletin](https://sifanahabtamu4.github.io/track1_environment/audit.html)) | 29.42 km | **3.72 km** if every detour is passable (−87%) | +5.62 km (+1.4%) |
+
+Figures are the route line measured against EAD's mapped habitat polygons. They are not a count of plants or a measure of damage.
+
+## Where each judging criterion is answered
+
+| Criterion | Section |
+|---|---|
+| Working MVP (30) | [What Athar does](#what-athar-does) · [Try it](#try-it-in-2-minutes) · [Results](#results-at-a-glance) · [video](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes) |
+| Problem and fit (20) | [The problem](#the-problem) · [Who it is for](#who-it-is-for) |
+| Evidence from real users (20) | [Tested with real people](#tested-with-real-people-and-what-we-changed) |
+| Novelty (15) | [What exists and what is new](#what-exists-and-what-is-new) |
+| Feasibility and impact (15) | [Who runs it, cost and impact](#who-runs-it-what-it-costs-who-benefits) · [Limits](#limits-we-state-openly) |
+| Changes since Milestone 3 | [Changes since Milestone 3](#changes-since-milestone-3) |
 
 ## The problem
 
-Off-road driving is a major weekend and festival activity in Al Dhafra, and convoys often drive straight across Critical Habitat: the desert shrubland mapped by the Environment Agency – Abu Dhabi (EAD layer 147, 13,829 areas, about 7,130 km² across the emirate). Vehicle tracks crush shrubs and compact the soil, and fines only come after the damage. Drivers have no tool that shows them, before and during a trip, where the protected plants are and how to go round them.
+Off-road driving is a major weekend and festival activity in Al Dhafra. Convoys often drive straight across **Critical Habitat**: the desert shrubland that EAD has mapped as **13,829 areas covering about 7,120 km²** across the emirate (EAD layer 147 via ADSDI, checked 19 Dec 2026). Tyre tracks crush shrubs and compact the soil, and fines only come after the damage. Drivers have no tool that shows them, before and during a trip, where the protected plants are and how to go round them.
 
-Why it matters now:
+- **Many people drive there.** Liwa International Festival 2026 ran for 23 days in Al Dhafra and welcomed more than 700,000 visitors ([Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/)). The next edition runs from 11 December 2026 to 2 January 2027.
+- **Tracks damage desert plants and soil.** In a Saudi desert meadow (Raudhat Khuraim), vehicle tracks had 60.7% bare ground and 38% higher soil bulk density than undisturbed vegetation ([study on PubMed](https://www.pubmed.gov/31516348/)).
+- **The damage is hard to undo.** About Al Barqa, a sensitive site in Al Dhafra, EAD says that "any damage caused by vehicles or encroachments cannot be repaired or rehabilitated" ([Gulf Today, October 2026](https://www.gulftoday.ae/news/2026/10/09/company-fined-dhs150000-for-damaging-natural-habitat-in-abu-dhabi)).
 
-- **Many visitors in the desert:** Liwa International Festival 2026 ran for 23 days in Al Dhafra and welcomed more than 700,000 visitors ([Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/)); the next edition runs from 11 December 2026 to 2 January 2027.
-- **Tracks damage desert plants and soil:** in a Saudi desert meadow (Raudhat Khuraim), vehicle tracks had 60.7% bare ground and 38% higher soil bulk density than undisturbed vegetation ([study on PubMed](https://www.pubmed.gov/31516348/)).
-- **The damage is hard to undo:** about Al Barqa, a sensitive site in Al Dhafra, EAD states that "any damage caused by vehicles or encroachments cannot be repaired or rehabilitated" ([Gulf Today, October 2026](https://www.gulftoday.ae/news/2026/10/09/company-fined-dhs150000-for-damaging-natural-habitat-in-abu-dhabi)).
+**Track fit:** Track 1 (Environment), in Al Dhafra, protecting habitat that EAD has already mapped, using EAD's own data.
 
 ## Who it is for
 
 - **Convoy leaders** (clubs, friends, tour guides) who plan a route that 10–20 cars will follow.
-- **Followers**, who get the leader's route by QR code and the same warnings.
+- **Followers**, who get the leader's checked route by QR code and hear the same warnings.
 - **Environmental bodies** such as EAD, who could use field reports and satellite flags to see where pressure is.
 
-## What it does
+## What Athar does
 
-1. **Check a route** (draw it, pick an official DCT trail, type a destination or open a GPX file) against EAD Critical Habitat (official map).
-2. **Suggest short detours** around plant areas; the leader accepts or rejects each one. Detours never enter areas the leader marks as no-entry, and each detour is checked for slope against the stretch it replaces.
-3. **Share** the final route with the convoy by QR code or link.
-4. **Warn while driving** with sound, vibration and voice (English or Arabic) before plants and no-entry areas; works without signal after the first visit.
-5. **Measure and monitor:** trip report, convoy impact, photo field reports, and a monthly satellite check of whether the 2011–13 plant map still holds.
+1. **Check a route.** Pick an official DCT trail, draw a route with one finger, type a destination, or open a GPX or KML file. Athar measures it live against EAD's habitat layers: shrubland, ghaf tree cover and burqas (avoided with detours), plus wadis, gravel plains, lithified dunes and protected areas (measured and reported).
+2. **Suggest short detours.** Each detour shows the metres it saves and the extra driving. The leader accepts or rejects each one. Detours that look clearly steeper than the stretch they replace (30 m elevation data) are not added automatically, and every detour is marked as "not a known track".
+3. **Show the result on a receipt.** Habitat crossed before and after, a map of the route, each habitat layer, the number of detours used, and the tyre tracks kept off habitat for the whole convoy (the leader sets the number of cars). It can be printed or saved as a PDF.
+4. **Share with the convoy.** A QR code or link carries the approved route inside the link itself; nothing is uploaded. The follower's phone checks the route again.
+5. **Warn while driving.** Sound, vibration and voice in English or Arabic before plants and no-entry areas. If the driver keeps their own line, Athar shows the dashed detour before the area; if they still go in, it draws the shortest way out and back to the route.
+6. **Report and monitor.** Field reports with photo and GPS, a trip report, and a monthly satellite check of whether the mapped plant areas are still green.
 
-## What exists, and what is new in Athar
+It works without signal after the first visit: the habitat check and the warnings run on the phone. Interface and voice are in English and Arabic. Full details: [FEATURES.md](FEATURES.md).
 
-Apps already show protected areas or trail status: Desert Maps, an offline desert navigator for the Gulf, added protected-area boundaries ([App Store](https://apps.apple.com/lc/app/desert-maps-navigator-offline/id6741031623)); the Ministry of Climate Change and Environment's GeoEnvAE app maps protected areas across the UAE ([App Store](https://apps.apple.com/iq/app/geoenvae/id1291292693)); and onX Offroad shows which trails are open or closed in the USA ([App Store](https://apps.apple.com/us/app/-/id1475112177)). These show where areas are. We found no tool that checks a driver's **own route** against EAD's Critical Habitat map, measures the distance on protected plants, suggests the **smallest detours** for the leader to accept one by one, and passes the checked route to the **whole convoy** by QR code with warnings in Arabic or English.
+## Try it in 2 minutes
 
-## Measured result on a real recorded drive (Asab to Hameem)
+1. Open the [live app](https://sifanahabtamu4.github.io/track1_environment/), choose **English** or **العربية**, then **I'm leading**. A short guide points at each button (open it again with **?**).
+2. Tap the mode button, choose **Desert**, and pick **Al Remah**. Athar checks it against EAD habitat and suggests detours.
+3. Tap **Use all**, then open the route card and tap **Receipt**. Use **+** to set the number of cars.
+4. Tap **Share** for the convoy QR code.
+5. To hear the warnings anywhere, choose **Practice**, pull a **Field** and two **Plants** onto the map, draw a line through them, then tap **Start** and **Watch it**.
 
-| | Original route | With Athar's detours |
-|---|---|---|
-| Distance on protected habitat | 7.16 km | 0.90 km (−87%) |
-| Route length | 106.1 km | 108.8 km (+2.5%) |
+Step-by-step version with what to look for: [DEMO.md](DEMO.md).
 
-With all 11 suggested detours accepted. Re-checked in the final app on 18 Dec 2026: the same figures (7.16 km → 0.90 km; 2.68 km longer). Detours that look steeper than the stretch of route they replace are not added by "Use all", so the leader checks them first.
+## Tested with real people, and what we changed
 
-Second real route: DCT Abu Dhabi's official Hameem Loop (54.9 km) crosses no mapped protected plants, and Athar marks it safe with no detours, so it does not raise warnings on a route that avoids the habitat.
+Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. They are described by role only. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report and survey results are in the [team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes).
 
-For a 10-car convoy following the same line this is about 63 vehicle-km kept off protected plants on one trip (an exposure estimate, not measured damage). Satellite check (Sentinel-2, Feb–Apr 2025–26): all 18 plant areas this drive crosses are still greener than the sand around them, and 949 of 959 in the Asab area.
-
-## How real people tested it, and what we changed (changes since Milestone 3)
-
-Four people outside the team tested the live app on 15 Dec 2026 (2 students, 1 driver, 1 role not given; all in Dubai, so a simulation using real Al Dhafra data). All four would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5.
-
-| What testers told us | What we changed after Milestone 3 |
+| What testers told us | What we changed |
 |---|---|
 | Drawing routes is hard (2 of 4) | One-finger drawing, a list of official DCT trails, "type a place" routing on real roads, and GPX/KML upload |
 | Colours alone are confusing (1 mixed up red and blue) | Text labels on the map ("Protected plants", "No entry") and hatched patterns, so the map does not rely on colour alone |
-| Comparing the original and suggested route is unclear | Each detour listed with before → after metres, chosen one by one; the route card shows the result in plain numbers |
-| Make it suit inexperienced users and people of determination | Spoken warnings, Arabic language and voice, language choice on first use, large buttons, a simple "I'm leading / I'm following" start |
+| Comparing the original and suggested route is unclear | Each detour listed with before → after metres, chosen one by one; a receipt that shows the result first |
+| Make it suit inexperienced users and people of determination | Spoken warnings, Arabic language and voice, a first-use guide, large buttons, a simple "I'm leading / I'm following" start |
 | A drawn line passes straight through a road (driver) | Routes cross major roads at a roundabout or junction, as a car would |
-| Offline use was asked for | Works without signal after the first visit; the plant check and warnings run on the phone |
+| Offline use was asked for | Works without signal after the first visit |
 | 2 only found their location dot after help | Location and recenter buttons |
 
-New since Milestone 3 as well: convoy sharing by QR code, field reports with photos, trip report and convoy impact, satellite monitoring of the plant map, detour terrain check and a ground checklist for the leader. Details are below.
+Our own team tests also led to changes on 18–19 Dec: a recorded preview drive showed the voice stuttering and no clear way out of an area, which we fixed ([UPDATE_18_DEC.md](UPDATE_18_DEC.md)).
+
+## What exists, and what is new
+
+| | Athar | Ventrax Navra (UAE) | Desert Maps (Gulf) | GeoEnvAE (MOCCAE) | Komoot / Outdooractive | onX Offroad (USA) |
+|---|---|---|---|---|---|---|
+| Off-road navigation, convoys, offline maps | Convoy sharing, offline check | Yes | Offline maps | — | Hiking and cycling | Yes |
+| Shows protected areas | EAD habitat patches | Not listed | Protected-area boundaries | Protected areas | Protected areas (Europe) | Open or closed trails |
+| Checks **your route** against EAD Critical Habitat | **Yes** | Not found | Not found | Not found | — | — |
+| Suggests detours and shows what each one costs | **Yes** | Not found | Not found | Not found | Warns only | Not found |
+| Measures habitat crossed before and after, per convoy | **Yes** | Not found | Not found | Not found | Not found | Not found |
+| Gives the whole convoy the checked route | **Yes** (QR code) | Shares GPX routes | Not found | — | — | Not found |
+
+"Not found" means we found no such feature in the app's own store page or website (checked 18–19 Dec 2026). Sources: [Navra](https://navra.ae/best-offroad-app-uae), [Desert Maps](https://apps.apple.com/lc/app/desert-maps-navigator-offline/id6741031623), [GeoEnvAE](https://apps.apple.com/iq/app/geoenvae/id1291292693), [onX Offroad](https://apps.apple.com/us/app/-/id1475112177).
+
+**What is new in Athar:** existing apps show where protected areas are or help you navigate. Athar works on the driver's own planned route: it measures how much of it crosses EAD's mapped habitat, proposes the smallest detours for the leader to accept one by one, shows the benefit for the whole convoy, and passes the checked route to every car. Athar does not replace a navigation app: a route planned elsewhere can be checked in Athar (GPX in) and taken back (GPX out).
 
 ## Who runs it, what it costs, who benefits
 
-- **Today:** a static web app on GitHub Pages; no server, no accounts, no personal data collected. Running cost: AED 0. It uses free public services (OpenStreetMap routing and maps, EAD's public map service, Sentinel-2 imagery, AWS elevation tiles) and Google Earth Engine under its free non-commercial licence.
+- **Today:** a static web app on GitHub Pages. No server, no accounts, no personal data collected. Running cost: **AED 0**. It uses free public services (OpenStreetMap maps and routing, EAD's public map service, Sentinel-2 imagery, AWS elevation tiles) and Google Earth Engine under its free non-commercial licence.
 - **To run it for real:** an owner such as EAD, DCT Abu Dhabi or an off-road club would host it, keep the habitat data current with EAD, and use paid or self-hosted routing and map tiles for heavy use (the free public services have usage limits). Field reports would need a central database run by that owner.
-- **Who benefits:** protected shrubland (fewer vehicle-km on plants), convoy leaders (a route plan and warnings in one place), and EAD (field reports and satellite flags showing where pressure is).
+- **Who benefits:** protected shrubland and ghaf trees (fewer vehicle-km on them), convoy leaders (route check, detours, sharing and warnings in one app), and EAD (field reports and satellite flags showing where pressure is).
+- **Scale of impact:** on Al Remah, a 10-car convoy using the 11 safe detours keeps about 81 km of tyre tracks off mapped habitat on one trip (cars × km saved; an exposure estimate, not measured damage).
 
 ## Limits we state openly
 
-- One measured real drive so far; the 87% is calculated from the habitat map, not measured on the ground.
-- The habitat map is from 2011–13; the satellite check points to plant cover but is not a ground survey, and covers the Asab area only.
-- Detours are checked for slope with 30 m elevation data, which misses small dunes; sabkha, fences and private land rely on the leader's checklist and a look at the satellite map.
-- Automatic detection of new vehicle tracks from free 10 m satellite images was tested and turned off (it picked up dune ripples).
+- Results are calculated from EAD's habitat map, not measured on the ground. One drive was recorded for real; the four DCT routes come from their published lines.
+- The habitat map is from 2011–13. The satellite check points to plant cover but is not a ground survey, and covers the Asab area only.
+- Detours are checked for slope with 30 m elevation data, which misses small dunes. Sabkha, fences and private land rely on the leader's checklist and a look at the satellite map. Detours are not surveyed tracks.
+- Automatic detection of new vehicle tracks from free 10 m satellite images was tested and turned off: it picked up dune ripples, not tracks.
 - Testers so far were in Dubai, not Al Dhafra.
 
-## Data and credits
+## Changes since Milestone 3
 
-OpenStreetMap contributors (OpenFreeMap, Valhalla at FOSSGIS, OSRM, Photon); place search also by Esri; EAD Critical Habitat layer 147 (2011–2013) via ADSDI; AWS Terrain Tiles; Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0, modified Copernicus Sentinel data); Sentinel-2 surface reflectance via Google Earth Engine; GBIF; trails by DCT Abu Dhabi. Libraries: MapLibre GL JS, three.js, proj4js, qrcode-generator (Kazuhiko Arase, MIT). Font: Inter.
+- **First-use guide:** swipe cards that point at the real buttons, for leaders and followers, in English and Arabic, with read-aloud.
+- **More EAD habitat layers:** ghaf tree cover and burqas are now avoided too; wadis, gravel plains, lithified dunes and protected areas are measured and reported.
+- **Official DCT trails** to pick from, and a **route bulletin** for the four published routes ([audit.html](audit.html)).
+- **Route receipt** redesigned so drivers can read it at a glance: result first, map, colour cards, habitat check, convoy counter.
+- **Warnings reworked:** steady speech, area-specific words, the dashed detour before an area and the shortest way out after entering ([UPDATE_18_DEC.md](UPDATE_18_DEC.md)).
+- **Convoy sharing** by QR code, **field reports** with photos, **trip report**, **detour terrain check**, **ground checklist**, **Arabic voice**, and **offline use** ([FEATURES.md](FEATURES.md)).
+- **Search** accepts pasted coordinates or a full Google Maps link when a place is not in the map databases.
+- Detailed notes: [UPDATE_18_DEC.md](UPDATE_18_DEC.md), [UPDATE_19_DEC.md](UPDATE_19_DEC.md).
 
-## About the commit history
+## Repository map
 
-The app was built by the team: the first commits (japistud12-cmyk) are Japi's published app, the later ones are Saron's. Two commits titled "Update satellite flags" are made by the team's own GitHub Action (`.github/workflows/satellite-flags.yml`, set up by Saron), which saves the monthly satellite results; they show as "athar-satellite-bot". Sifana Habtamu's commits move the Milestone 3 app into `milestone3/`, bring the final app into this repository with its full history, and add the first-use guide and fixes. Commits authored "Claude" (14–15 Dec, Milestone 3) were made with an AI coding assistant (Claude Code) operated by Sifana Habtamu, and reviewed and merged by her through pull requests #1 to #5.
+| Path | What it is |
+|---|---|
+| `index.html`, `app.js`, `style.css`, `i18n.js` | The app: map, route card, receipt, warnings, English and Arabic text |
+| `engine.js`, `geo.js`, `live.js` | Route check, detour search and the live warnings |
+| `services.js`, `roads.js` | EAD habitat layers, routing, place search, elevation |
+| `features.js`, `guide.js`, `sw.js` | Sharing, field reports, trip report, first-use guide, offline cache |
+| `circuits.js`, `audit.html` | Official DCT trails and the route bulletin |
+| `asab_exact.js`, `habitat_overview.js` | Offline copies of the habitat map (exact for Asab, simplified for the emirate) |
+| `monitor/`, `.github/workflows/` | Monthly satellite check (Google Earth Engine) |
+| `milestone3/` | The Milestone 3 version and its evidence |
+| `home/`, `judges.html` | Project page and page for judges |
 
-## Feature details: added on 18 Dec 2026 (features.js, sw.js)
+## Data, credits and licence
 
-- **Warnings inside a protected or no-entry area (fixed 18 Dec, evening)**: a team test showed the voice stuttering and no way out in the preview. Causes: the preview runs on a fast simulated clock, so the pauses between repeated warnings were seconds long and each urgent warning cut off the one before; the preview car also kept driving the planned line through the area. Now speech is paced on the real clock (no repeats within a few seconds, a hint never interrupts, an urgent warning waits for the one being spoken), alert sounds play at most once every 2.5 seconds, the voice says "You are in a no-entry area" (not "protected plants") with "Follow the blue dashes out", there is no "0 metres ahead" warning at the edge, the preview car follows the way out and rejoins the route where it is clear, and the end-of-trip message says when a no-entry area was crossed.
-- **Driving your own route**: if the driver keeps the original route (or rejects a detour), Athar shows that crossing's detour as blue dashes about 45 m before the area in Test field (about 500 m in Al Dhafra) and says "Plants ahead. Take the dashed detour" once. If the car still goes in, the shortest way out and the way back to the route are drawn as wide blue dashes, the banner gives the distance to the edge, and on a real drive the way out is redrawn from the car's position every few seconds. The guidance never says "Stay on the blue line" when that line goes through the area.
-- **Names on hover (laptop)**: resting the mouse on any icon button shows its name in English or Arabic; keyboard focus shows it too.
-- **Share route always in reach**: a Share button in the right-hand column whenever a route is on the map. If detours are still waiting for a decision, it asks the leader to choose them first, so followers only get the approved route.
-- **Share with your group**: the Share button on a route now opens a QR code and a link. The route is stored inside the link (after `#r=`), so nothing is uploaded. Long routes are smoothed until the link fits in a readable QR code, and the sheet states how much. The phone that opens the link checks the route against the habitat map again. The GPX file is still available from the same sheet.
-- **Field reports**: the flag button saves a report with a type (damaged plants, new tyre track, litter, animal, hazard), an optional photo and note, and the GPS position (or the map centre if there is no GPS). Reports stay on the phone (IndexedDB), appear as dots on the map, and export as one GeoJSON file with the photos included.
-- **Trip report**: shows the share of the drive within 60 m of the planned route, and running totals for all real trips (previews are not counted).
-- **Language first, then Arabic voice guidance**: on first use the app asks for English or Arabic, and the tap plays a short spoken greeting (this also unlocks speech on iPhones). All spoken warnings and road turn instructions are in the chosen language; the road router only gives English instructions, so Arabic turns are built from the turn type and road name. If the phone has no Arabic voice, Athar speaks English and says so once.
-- **Is the plant map still right?** The habitat map dates from 2011–13. For every mapped plant area a route crosses in the Asab area, the route card says whether it is still greener than the sand around it (Sentinel-2, February–April of the last two years, updated monthly). On 18 Dec 2026, 949 of 959 Asab patches passed, and all 18 crossed by the Asab to Hameem drive. It points to plant cover; it does not prove it.
-- **Detour terrain check**: the slope along each suggested detour is measured from 30 m elevation data and compared with the stretch of the original route it replaces. Detours with clearly more steep ground are labelled and not added by "Use all"; the leader can still accept them one by one after looking. 30 m data misses small dunes, so this lowers the risk but does not replace a look at the ground.
-- **Ground checklist**: once detours are accepted, the leader ticks four checks before driving (looked at each detour on the satellite map; no sabkha; no fences, farms, camps or private land; recovery gear and a second car). Start reminds the leader if it is incomplete.
-- **Lead or follow**: after the intro, the driver chooses "I'm leading" (plan the route) or "I'm following" (scan the leader's QR code where the browser supports it, paste the link, or open a GPX file). A button next to the language switch changes it later. Opening a shared link skips the question.
-- **Convoy impact**: the route card multiplies km on protected plants by the number of cars in the convoy (adjustable), with and without Athar's detours. It assumes every car follows the same line, so it estimates exposure, not damage.
-- **Offline use**: a service worker keeps the app files and the plant maps on the phone, and saves map tiles once they have been seen. Routing and place search still need a signal; drawing a route and checking it against the plant map work without one. An amber dot next to the name shows when the phone is offline. The app can also be added to the home screen.
+OpenStreetMap contributors (OpenFreeMap, Valhalla at FOSSGIS, OSRM, Photon); place search also by Esri; EAD Critical Habitat layers (2011–13) and protected areas via ADSDI and EAD Enviroportal; AWS Terrain Tiles; Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0, modified Copernicus Sentinel data); Sentinel-2 surface reflectance via Google Earth Engine; GBIF; trails by DCT Abu Dhabi. Libraries: MapLibre GL JS, three.js, proj4js, qrcode-generator (Kazuhiko Arase, MIT). Font: Inter. The team's code is under the [MIT licence](LICENSE); data and libraries keep their own terms.
 
-## Satellite monitoring (monitor/)
+## Team and commit history
 
-`monitor/run_monitor.py` compares Sentinel-2 images over the years in Google Earth Engine and writes `monitor_data.json`: habitat patches whose greenness is clearly falling or rising compared with nearby patches, and (switched off) possible new vehicle tracks inside habitat. The track search was checked on 18 Dec 2026 against 2026 Airbus imagery: its flags followed dune ripples and sabkha texture, not tracks, because 10 m images are too coarse here, so it no longer runs unless `TRACKS=1` is set. The app shows the vegetation flags under a satellite button when the file exists. Each flag is a place to check on the ground, not confirmed damage.
+Sifana Habtamu Eshetu · Saron · Amanuel Mulugeta Endale · Japi Gezachew Wolde
 
-The workflow `.github/workflows/satellite-flags.yml` runs it on the 5th of every month (and on demand from the Actions tab) and commits the new file. The years are taken from the date, so nothing needs editing over time. It needs a repository secret `EE_KEY` holding the JSON key of a Google Cloud service account in the Earth Engine project, with the roles "Earth Engine Resource Writer" (needed to run calculations) and "Service Usage Consumer".
+All commits come from the team. The first commits (japistud12-cmyk) are Japi's published app; many later ones are Saron's. Two commits titled "Update satellite flags" are made by the team's own GitHub Action (`.github/workflows/satellite-flags.yml`, set up by Saron) and show as "athar-satellite-bot". Sifana Habtamu's commits move the Milestone 3 app into `milestone3/`, bring the final app into this repository with its full history, and add the guide, the receipt redesign and fixes. Commits authored "Claude" (14–15 Dec, Milestone 3) were made with an AI coding assistant (Claude Code) operated by Sifana Habtamu, and reviewed and merged by her through pull requests #1 to #5.
