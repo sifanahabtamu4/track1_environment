@@ -81,7 +81,7 @@ flowchart LR
 
 ### How the data is structured
 
-Each kind of data takes the simplest form that does the job, and nothing personal leaves the phone.
+Each kind of data takes the simplest form that does the job, and the app collects no personal data.
 
 | Data | Form | Where |
 |---|---|---|
@@ -136,7 +136,7 @@ The app is a static website with no server of its own: every file below runs in 
 
 ## 4. What is new, and where to see it
 
-Off-road apps already offer maps, trails and convoy tracking. What none of them does is tell a driver, before and during a trip, whether the route crosses protected plants, and how to avoid them. These are the pieces that make that possible:
+Off-road apps already offer maps, trails and convoy tracking. None of the apps we reviewed tells a driver, before and during a trip, whether the route crosses protected plants, and how to avoid them. These are the pieces that make that possible:
 
 | What is new | Where to see it in the app | Where in the code |
 |---|---|---|
