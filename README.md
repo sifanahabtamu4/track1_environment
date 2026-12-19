@@ -2,7 +2,6 @@
 
 **Keeps off-road convoys in Al Dhafra off protected desert plants.** Team TriplePoint, Tatweer Hackathon Edition 2, Track 1: Environment.
 
-- **Project page (app, video, report):** https://sifanahabtamu4.github.io/track1_environment/home/
 - **Live app:** https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in)
 - **Try it in 2 minutes:** [DEMO.md](DEMO.md)
 - **Latest update (18 Dec 2026):** [UPDATE_18_DEC.md](UPDATE_18_DEC.md): clear way out of protected areas, detour offered on the driver's own route, steadier voice warnings
