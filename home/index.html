@@ -4,143 +4,129 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Athar · Team TriplePoint</title>
-<meta name="description" content="Athar keeps off-road convoys in Al Dhafra off protected desert plants. Open the app, watch the video or read the report.">
+<meta name="description" content="Athar keeps off-road convoys in Al Dhafra off protected desert plants. Open the app, watch the demo video or read the report.">
 <link rel="icon" href="../icon-192.png">
-<script>
-/* Links on this page: change these when the video or report is ready. */
-window.LINKS = {
-  app: '../',
-  video: 'https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing',   // demo video (team Drive folder)
-  report: 'Athar_Milestone3_Report.pdf',
-  repo: 'https://github.com/sifanahabtamu4/track1_environment',
-  demo: 'https://github.com/sifanahabtamu4/track1_environment/blob/main/DEMO.md'
-};
-</script>
+<link rel="preload" href="liwa.webp" as="image">
 <style>
-@font-face{font-family:Inter;src:url(../inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--accent:#a4481c;--ink:#0f1b2d;--sub:#5b6676;--blue:#1769ff;--sand:#f4ede1;--card:#fff;--line:#e6ddcc;--green:#2f7d32}
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Kufi";src:url(fonts/kufi-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Kufi";src:url(fonts/kufi-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --haze:#eae3d9;        /* the sky */
+  --dune:#d19a5b;
+  --shadow:#6e3f1c;      /* dune shadow: links */
+  --ink:#2b2219;
+  --trail:#fff8ee;
+  --plate:rgba(250,245,238,.92);
+}
 *{box-sizing:border-box;margin:0}
-html{background:var(--sand)}
-body{font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--ink);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;min-height:100vh}
-[dir=rtl] body{letter-spacing:0}
-a{color:inherit}
-.hero{position:relative;min-height:66vh;display:flex;align-items:flex-end;color:#fff;background:#c9803f url(liwa.webp) 60% 42%/cover no-repeat;padding:28px 22px 34px}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,32,12,.18) 0%,rgba(60,32,12,0) 30%,rgba(60,32,12,.12) 55%,rgba(60,28,10,.62) 100%)}
-.hero>*{position:relative}
-.top{position:absolute;top:18px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:14px;font-weight:700;font-size:21px;text-shadow:0 1px 8px rgba(0,0,0,.25)}
-.brand img{width:76px;height:76px;border-radius:18px}
-.lang{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
-.lang:hover{background:rgba(255,255,255,.26)}
-.wrap{max-width:980px;margin:0 auto;width:100%}
-h1{font-size:clamp(40px,8vw,72px);line-height:1;font-weight:800;letter-spacing:-.035em}
-h1 span{font-weight:600;opacity:.85;font-size:.55em;letter-spacing:0;margin-inline-start:.35em}
-.tag{font-size:clamp(18px,2.6vw,24px);font-weight:600;margin-top:12px;max-width:640px;line-height:1.3}
-.meta{margin-top:12px;font-size:14px;opacity:.85}
-main{padding:0 22px 48px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-26px;position:relative}
-.card{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:18px;padding:22px 20px 20px;text-decoration:none;box-shadow:0 1px 2px rgba(15,27,45,.06),0 8px 24px rgba(15,27,45,.08);border:1px solid var(--line);transition:transform .15s ease,box-shadow .15s ease}
-.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(15,27,45,.08),0 14px 30px rgba(15,27,45,.12)}
-.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:8px}
-.ic svg{width:24px;height:24px}
-.c-app .ic{background:#f8e7d8;color:var(--accent)}
-.c-vid .ic{background:#f8e7d8;color:var(--accent)}
-.c-rep .ic{background:#f8e7d8;color:var(--accent)}
-.card h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
-.card p{color:var(--sub);font-size:15px}
-.go{margin-top:auto;padding-top:12px;font-weight:700;font-size:15px;color:var(--accent)}
-.card:hover{border-color:#e9c9ad}
+html,body{height:100%}
+body{font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-stretch:100%;color:var(--ink);background:var(--haze);-webkit-font-smoothing:antialiased}
+[lang=ar] body,[lang=ar] .tag,[lang=ar] .stop b,[lang=ar] .stop small,[lang=ar] .team{font-family:"Kufi","Archivo",system-ui,sans-serif}
 
-[dir=rtl] .go .ar{display:inline-block;transform:scaleX(-1)}
-.card.off{cursor:default;opacity:.75}
-.card.off:hover{transform:none}
-.card.off .go{color:var(--sub)}
-.card.off .go .ar{display:none}
-.more{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.more a{border:1px solid var(--line);background:#fffaf2;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;text-decoration:none}
-.more a:hover{background:#fff}
-footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:var(--sub);font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-@media (max-width:760px){.cards{grid-template-columns:1fr}.cards{margin-top:-20px}.hero{min-height:50vh}}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+.page{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;padding:clamp(16px,3vh,28px) clamp(18px,4vw,56px) clamp(22px,5vh,52px);
+  background:var(--dune) url(liwa.webp) 62% 38%/cover no-repeat;isolation:isolate}
+/* a soft lift of the haze behind the title only; the photo itself is untouched */
+.page::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 46% at 18% 22%,rgba(236,229,219,.55),rgba(236,229,219,0) 70%)}
+
+[dir=rtl] .page::before{background:radial-gradient(60% 46% at 82% 22%,rgba(236,229,219,.6),rgba(236,229,219,0) 70%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.team{display:flex;align-items:center;gap:14px;font-weight:650;font-size:clamp(17px,2.4vh,21px);letter-spacing:-.005em}
+.team img{width:clamp(58px,9vh,78px);height:auto;border-radius:18px;box-shadow:0 2px 10px rgba(43,34,25,.18)}
+.lang{font:inherit;font-family:"Kufi","Archivo",sans-serif;font-weight:500;font-size:15px;color:var(--ink);background:none;border:0;border-bottom:1.5px solid currentColor;padding:2px 0;cursor:pointer}
+[lang=ar] .lang{font-family:"Archivo",sans-serif}
+
+.title{margin-top:clamp(18px,6vh,64px);max-width:34rem}
+h1{display:flex;align-items:baseline;gap:.28em;flex-wrap:wrap;font-weight:850;font-stretch:125%;font-size:clamp(58px,13vh,132px);line-height:.86;letter-spacing:-.045em}
+h1 .ar{font-family:"Kufi",sans-serif;font-weight:800;font-stretch:100%;font-size:.5em;letter-spacing:0;color:var(--shadow);transform:translateY(-.08em)}
+.tag{margin-top:clamp(12px,2.2vh,20px);font-size:clamp(18px,2.6vh,23px);line-height:1.38;font-weight:500;max-width:30ch}
+
+/* the track: three stops along a tyre trail */
+.track{position:relative;align-self:end;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.4vw,32px);padding-top:26px}
+.trail{position:absolute;left:0;right:0;top:0;width:100%;height:12px;overflow:visible}
+.trail line{stroke:var(--trail);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 9;filter:drop-shadow(0 1px 2px rgba(43,34,25,.35))}
+.stop{position:relative;display:block;text-decoration:none;color:var(--ink);background:var(--plate);border-radius:6px 16px 16px 16px;padding:16px 18px 15px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+[dir=rtl] .stop{border-radius:16px 6px 16px 16px}
+.stop::before{content:"";position:absolute;top:-33px;inset-inline-start:0;width:16px;height:16px;border-radius:50%;background:var(--shadow);box-shadow:0 0 0 4px var(--trail),0 1px 6px rgba(43,34,25,.4);transition:transform .2s ease}
+.stop b{display:block;font-weight:700;font-size:clamp(17px,2.4vh,20px);letter-spacing:-.01em}
+.stop small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--shadow)}
+.stop:hover b{text-decoration:underline;text-decoration-color:var(--shadow);text-decoration-thickness:2px;text-underline-offset:4px}
+.stop:hover::before{transform:scale(1.25)}
+.stop:focus-visible{outline:3px solid var(--shadow);outline-offset:3px}
+
+/* one moment: the trail draws itself, each stop appears as the line reaches it */
+@media (prefers-reduced-motion:no-preference){
+  .trail{animation:reveal 1.6s cubic-bezier(.4,0,.2,1) .25s both}
+  [dir=rtl] .trail{animation-name:revealR}
+  .stop{animation:arrive .5s ease both}
+  .stop:nth-child(2){animation-delay:.35s}.stop:nth-child(3){animation-delay:.85s}.stop:nth-child(4){animation-delay:1.35s}
+}
+@keyframes reveal{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
+@keyframes revealR{from{clip-path:inset(-10px -10px -10px 100%)}to{clip-path:inset(-10px -10px -10px -10px)}}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (max-width:720px){
+  .page{background-position:68% 40%}
+  .title{margin-top:22px}
+  h1{font-size:clamp(48px,17vw,72px)}
+  .tag{font-size:17px}
+  .track{grid-template-columns:1fr;gap:14px;padding-top:0;padding-inline-start:30px}
+  .trail{left:1px;top:26px;width:12px;height:calc(100% - 52px)}
+  [dir=rtl] .trail{left:auto;right:1px}
+  .stop::before{top:18px;inset-inline-start:-31px}
+  .stop{padding:13px 16px 12px}
+}
+@media (max-width:720px) and (prefers-reduced-motion:no-preference){.trail,[dir=rtl] .trail{animation-name:revealY}}
+@keyframes revealY{from{clip-path:inset(-10px -10px 100% -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
 </style>
 </head>
 <body>
-<header class="hero">
+<div class="page">
   <div class="top">
-    <div class="brand"><img src="../icon-192.png" alt=""><span data-t="team">Team TriplePoint</span></div>
-    <button class="lang" id="lang" type="button" aria-label="Switch language">العربية</button>
+    <div class="team"><img src="../icon-192.png" alt="Athar falcon logo" width="78" height="78"><span data-t="team">Team TriplePoint</span></div>
+    <button class="lang" id="lang" type="button" lang="ar">العربية</button>
   </div>
-  <div class="wrap">
-    <h1>Athar<span>أثر</span></h1>
+
+  <header class="title">
+    <h1>Athar <span class="ar" lang="ar">أثر</span></h1>
     <p class="tag" data-t="tag">Keeps off-road convoys in Al Dhafra off protected desert plants.</p>
-  </div>
-</header>
+  </header>
 
-<main>
-  <div class="wrap">
-    <section class="cards">
-      <a class="card c-app" id="lApp" href="../">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
-        <h2 data-t="appH">Open the app</h2>
-        <span class="go"><span data-t="appGo">Open Athar</span> <span class="ar">→</span></span>
-      </a>
-      <a class="card c-vid" id="lVid" href="#" target="_blank" rel="noopener">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></div>
-        <h2 data-t="vidH">Watch demo video</h2>
-        <span class="go"><span data-t="vidGo">Open video</span> <span class="ar">→</span></span>
-      </a>
-      <a class="card c-rep" id="lRep" href="Athar_Milestone3_Report.pdf" download="Athar_Milestone3_Report.pdf">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
-        <h2 data-t="repH">Read the report</h2>
-        <span class="go"><span data-t="repGo">Download PDF</span> <span class="ar">→</span></span>
-      </a>
-    </section>
+  <div></div>
 
-
-
-  </div>
-</main>
-
+  <nav class="track" aria-label="Athar">
+    <svg class="trail" id="trail" aria-hidden="true" focusable="false"><line id="tl" x1="0" y1="6" x2="100%" y2="6"/></svg>
+    <a class="stop" href="https://sifanahabtamu4.github.io/track1_environment/?guide=1" target="_blank" rel="noopener">
+      <b data-t="a1">Open the app</b><small data-t="a2">Runs in your browser, with a short guide</small>
+    </a>
+    <a class="stop" href="https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing" target="_blank" rel="noopener">
+      <b data-t="v1">Watch demo video</b><small data-t="v2">In the team's Google Drive</small>
+    </a>
+    <a class="stop" href="Athar_Milestone3_Report.pdf" download="Athar_Milestone3_Report.pdf">
+      <b data-t="r1">Read the report</b><small data-t="r2">Downloads as a PDF, 6 MB</small>
+    </a>
+  </nav>
+</div>
 <script>
 (function () {
-  var L = window.LINKS, $ = function (id) { return document.getElementById(id); };
-  var AR = {
-    team: 'فريق TriplePoint',
-    tag: 'يُبقي قوافل الطرق الوعرة في الظفرة بعيدًا عن النباتات الصحراوية المحمية.',
-    meta: 'هاكاثون تطوير، النسخة الثانية · المسار الأول: البيئة',
-    appH: 'افتح التطبيق', appP: 'افحص المسار على خريطة الموائل الحرجة لهيئة البيئة، واقبل التحويلات، وشارك المسار مع القافلة. يعمل على الهاتف أو الحاسوب، دون تسجيل دخول.', appGo: 'افتح أثر',
-    vidH: 'شاهد فيديو العرض', vidP: 'عرض مدته ثلاث دقائق: رحلة حقيقية طولها 106 كم، والتحويلات، والمشاركة مع القافلة، والإرشاد الصوتي.', vidGo: 'شغّل الفيديو',
-    repH: 'اقرأ التقرير', repP: 'المشكلة، وكيف جرّبه أشخاص حقيقيون، والنتيجة المقيسة، ومصادر البيانات، والقيود التي نذكرها بوضوح.', repGo: 'نزّل PDF',
-    s1: 'من الموائل المحمية التي يعبرها مسار حقيقي من عصب إلى حميم (7.16 كم ← 0.90 كم)',
-    s2: 'مسافة إضافية للمسار الأكثر أمانًا (106.1 كم ← 108.8 كم)',
-    s3: 'مركبة-كم تبقى بعيدًا عن النباتات المحمية لقافلة من 10 سيارات في رحلة واحدة',
-    note: 'بيانات الموائل: طبقات الموائل الحرجة لهيئة البيئة – أبوظبي عبر ADSDI. رقم القافلة تقدير للتعرّض، وليس ضررًا مقيسًا.',
-    demo: 'جرّبه في دقيقتين', repo: 'الشيفرة المصدرية على GitHub', guide: 'افتح التطبيق مع الدليل',
-    names: 'سفانة هبتامو إشيتو · سارون · أمانوئيل موليغيتا إندالي · جابي جيزاتشيو ولدي',
-    lic: 'مفتوح المصدر (رخصة MIT لشيفرة الفريق)',
-    soon: 'قريبًا', soonP: 'سيُضاف رابط الفيديو قبل موعد التسليم.'
-  };
-  var EN = { soon: 'Coming soon', soonP: 'The video link will be added before the deadline.' };
-  document.querySelectorAll('[data-t]').forEach(function (e) { EN[e.dataset.t] = e.textContent; });
-
-  $('lApp').href = L.app;
-  var v = $('lVid');
-  if (L.video) v.href = L.video;
-  else { v.classList.add('off'); v.removeAttribute('href'); v.setAttribute('aria-disabled', 'true'); }
-
+  var AR = { team: 'فريق TriplePoint', tag: 'يُبقي قوافل الطرق الوعرة في الظفرة بعيدًا عن النباتات الصحراوية المحمية.',
+    a1: 'افتح التطبيق', a2: 'يعمل في المتصفح، مع دليل قصير', v1: 'شاهد فيديو العرض', v2: 'في مجلد الفريق على Google Drive', r1: 'اقرأ التقرير', r2: 'يُنزَّل بصيغة PDF، 6 ميغابايت' };
+  var EN = {}; document.querySelectorAll('[data-t]').forEach(function (e) { EN[e.dataset.t] = e.textContent; });
+  var b = document.getElementById('lang'), page = document.documentElement;
+  var mq = window.matchMedia('(max-width:720px)');
+  function trail() { ['tl'].forEach(function (id) { var l = document.getElementById(id);
+    if (mq.matches) { l.setAttribute('x1', 6); l.setAttribute('x2', 6); l.setAttribute('y1', 0); l.setAttribute('y2', '100%'); }
+    else { l.setAttribute('x1', 0); l.setAttribute('x2', '100%'); l.setAttribute('y1', 6); l.setAttribute('y2', 6); } }); }
+  trail(); (mq.addEventListener ? mq.addEventListener('change', trail) : mq.addListener(trail));
   function set(lang) {
-    var D = lang === 'ar' ? AR : EN;
-    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.querySelectorAll('[data-t]').forEach(function (e) { if (D[e.dataset.t]) e.textContent = D[e.dataset.t]; });
-    if (!L.video) { v.querySelector('[data-t=vidGo]').textContent = D.soon; }
-    $('lang').textContent = lang === 'ar' ? 'English' : 'العربية';
+    var D = lang === 'ar' ? AR : EN; page.lang = lang; page.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = D[e.dataset.t]; });
+    b.textContent = lang === 'ar' ? 'English' : 'العربية'; b.lang = lang === 'ar' ? 'en' : 'ar';
     try { localStorage.setItem('atharHomeLang', lang); } catch (e) {}
   }
-  var start = 'en';
-  try { start = new URLSearchParams(location.search).get('lang') || localStorage.getItem('atharHomeLang') || 'en'; } catch (e) {}
-  set(start === 'ar' ? 'ar' : 'en');
-  $('lang').onclick = function () { set(document.documentElement.lang === 'ar' ? 'en' : 'ar'); };
+  var start = 'en'; try { start = new URLSearchParams(location.search).get('lang') || localStorage.getItem('atharHomeLang') || 'en'; } catch (e) {}
+  if (start === 'ar') set('ar');
+  b.onclick = function () { set(page.lang === 'ar' ? 'en' : 'ar'); };
 })();
 </script>
 </body>
