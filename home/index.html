@@ -24,21 +24,21 @@ html{background:var(--sand)}
 body{font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--ink);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;min-height:100vh}
 [dir=rtl] body{letter-spacing:0}
 a{color:inherit}
-.hero{position:relative;min-height:56vh;display:flex;align-items:flex-end;color:#fff;background:#3b2a17 url(../desert.webp) center 60%/cover no-repeat;padding:28px 22px 34px}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,32,.25) 0%,rgba(10,18,32,.15) 40%,rgba(10,18,32,.78) 100%)}
+.hero{position:relative;min-height:min(78vh,760px);display:flex;align-items:flex-start;color:var(--ink);background:#e9b67f url(hero.webp) 58% 100%/cover no-repeat;padding:120px 22px 60px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,248,236,.55) 0%,rgba(255,248,236,.18) 38%,rgba(255,248,236,0) 55%)}
 .hero>*{position:relative}
 .top{position:absolute;top:18px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
 .brand img{width:38px;height:38px;border-radius:10px}
-.lang{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
-.lang:hover{background:rgba(255,255,255,.26)}
+.lang{background:rgba(255,255,255,.55);border:1px solid rgba(15,27,45,.15);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.lang:hover{background:rgba(255,255,255,.8)}
 .wrap{max-width:980px;margin:0 auto;width:100%}
 h1{font-size:clamp(40px,8vw,72px);line-height:1;font-weight:800;letter-spacing:-.035em}
-h1 span{font-weight:600;opacity:.85;font-size:.55em;letter-spacing:0;margin-inline-start:.35em}
+h1 span{font-weight:600;color:#6b4a2b;font-size:.55em;letter-spacing:0;margin-inline-start:.35em}
 .tag{font-size:clamp(18px,2.6vw,24px);font-weight:600;margin-top:12px;max-width:640px;line-height:1.3}
-.meta{margin-top:12px;font-size:14px;opacity:.85}
+.meta{margin-top:12px;font-size:14px;color:#4a3a2a}
 main{padding:0 22px 40px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-26px;position:relative}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-34px;position:relative}
 .card{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:18px;padding:22px 20px 20px;text-decoration:none;box-shadow:0 1px 2px rgba(15,27,45,.06),0 8px 24px rgba(15,27,45,.08);border:1px solid var(--line);transition:transform .15s ease,box-shadow .15s ease}
 .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(15,27,45,.08),0 14px 30px rgba(15,27,45,.12)}
 .card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -69,13 +69,12 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:v
 .step b{display:block;font-size:16px;margin-bottom:3px}
 .step b::before{counter-increment:st;content:counter(st);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-inline-end:8px;vertical-align:1px}
 .step p{color:var(--sub);font-size:14.5px}
-.hero h1,.hero .tag,.hero .meta{text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .hero .tag{animation:up .6s ease both .05s}.hero h1{animation:up .6s ease both}
 .cards .card{animation:up .55s ease both}.cards .card:nth-child(2){animation-delay:.07s}.cards .card:nth-child(3){animation-delay:.14s}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .c-app{background:linear-gradient(180deg,#fff 0%,#f6f9ff 100%)}
 @media (max-width:860px){.steps{grid-template-columns:1fr}}
-@media (max-width:760px){.cards{grid-template-columns:1fr;margin-top:-20px}.hero{min-height:52vh}}
+@media (max-width:760px){.cards{grid-template-columns:1fr;margin-top:-20px}.hero{min-height:620px;padding-top:92px;background-position:58% 100%;background-size:cover}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.hero h1,.hero .tag,.cards .card{animation:none}}
 </style>
 </head>
