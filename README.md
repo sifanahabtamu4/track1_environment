@@ -44,7 +44,7 @@ Figures are the route line measured against EAD's mapped habitat polygons. They 
 
 ## The problem
 
-Off-road driving is a major weekend and festival activity in Al Dhafra. Convoys often drive straight across **Critical Habitat**: the desert shrubland that EAD has mapped as **13,829 areas covering about 7,120 km²** across the emirate (EAD layer 147 via ADSDI, checked 19 Dec 2026). Tyre tracks crush shrubs and compact the soil, and fines only come after the damage. Drivers have no tool that shows them, before and during a trip, where the protected plants are and how to go round them.
+Off-road driving is a major weekend and festival activity in Al Dhafra. Convoys often drive straight across **Critical Habitat**: the desert shrubland that EAD has mapped as **13,829 areas covering about 7,100 km²** across the emirate (EAD layer 147 via ADSDI, count checked on EAD's live service on 19 Dec 2026). Tyre tracks crush shrubs and compact the soil, and fines only come after the damage. Drivers have no tool that shows them, before and during a trip, where the protected plants are and how to go round them.
 
 - **Many people drive there.** Liwa International Festival 2026 ran for 23 days in Al Dhafra and welcomed more than 700,000 visitors ([Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/)). The next edition runs from 11 December 2026 to 2 January 2027.
 - **Tracks damage desert plants and soil.** In a Saudi desert meadow (Raudhat Khuraim), vehicle tracks had 60.7% bare ground and 38% higher soil bulk density than undisturbed vegetation ([study on PubMed](https://www.pubmed.gov/31516348/)).
@@ -81,7 +81,7 @@ Step-by-step version with what to look for: [DEMO.md](DEMO.md).
 
 ## Tested with real people, and what we changed
 
-Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. They are described by role only. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report and survey results are in the [team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes).
+Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report and survey results are in the [team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes).
 
 | What testers told us | What we changed |
 |---|---|

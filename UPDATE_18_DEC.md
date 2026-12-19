@@ -24,7 +24,7 @@ A recorded preview drive showed four problems:
   - no-entry: "You are in a no-entry area";
   - plants: "You are on protected plants".
 - "0 metres" warnings at the edge of an area are gone.
-- A trip that crossed a no-entry area now ends with "This trip crossed a no-entry area".
+- When a trip crossed a no-entry area, the end-of-trip voice message says "This trip crossed a no-entry area".
 
 ### Help on the driver's own route
 - **Before the area.** If the driver keeps the original route, or rejects a detour, Athar shows that crossing's detour as blue dashes before the area:
@@ -57,8 +57,8 @@ To compare, choose **Athar route** with the detours accepted. The car then stays
 
 Automated browser tests covered the following:
 
-- **Three shrub areas on a zigzag line, Original route.** Every area gave the same sequence: detour offered, way out after entering, back on the route. Each instruction was spoken once and none was cut off.
-- **No-entry area.** The voice said "No entry ahead. Take the dashed detour", then "You are in a no-entry area. Follow the blue dashes out". The trip ended with "This trip crossed a no-entry area".
+- **Three shrub areas on a zigzag line, Original route.** Every area gave the same sequence: a warning before it, the way out after entering, back on the route. No spoken instruction was cut off.
+- **No-entry area.** The voice said "No entry ahead. Take the dashed detour", then "You are in a no-entry area. Follow the blue dashes out". The end-of-trip voice message said "This trip crossed a no-entry area".
 - **Earlier features, still working:**
   - the convoy QR link (138 characters);
   - field reports;

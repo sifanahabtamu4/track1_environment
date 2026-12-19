@@ -15,6 +15,8 @@ If a layer fails to load, it is marked as not loaded. It is not counted as zero.
 
 ## 2. Route receipt
 
+*Later on 19 Dec the receipt was redesigned for drivers (status banner, map of the route, colour cards, habitat photos, convoy counter). The figures it shows are the same; see the README.*
+
 A **Receipt** button on the route card opens a page with:
 
 - distance on mapped critical habitat before and after the leader's choices, and the extra driving;

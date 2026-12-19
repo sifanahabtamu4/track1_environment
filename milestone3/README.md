@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Live demo** | https://sifanahabtamu4.github.io/track1_environment/ (works on phone and laptop; GPS needs this HTTPS link) |
+| **Live demo** | https://sifanahabtamu4.github.io/track1_environment/milestone3/ (works on phone and laptop; GPS needs the HTTPS link). On 18 Dec 2026 this version moved into `milestone3/`; the repository root now serves the final app. |
 | **Demo video** | Link in the Milestone 3 submission form |
 | **Code** | This repository. Static web app: no install, no server code |
 | **Testing** | Tested on 15 Dec 2026 by real people outside the team, on their own devices. Results are in the Milestone 3 submission |
