@@ -220,3 +220,26 @@ body.offline #brand::after{content:'';display:inline-block;width:8px;height:8px;
 #cShare svg{width:22px;height:22px}
 #cShare[hidden]{display:none}
 body.trip #cShare{display:none}
+/* Route receipt, redesigned for drivers: one result first, big and plain; details fold away */
+.rnew{padding:16px 16px 14px;font-size:15px;line-height:1.35;max-height:calc(100vh - 24px);overflow:auto}
+.rnew header{border-bottom:0;padding-bottom:0;align-items:center}.rnew header div{display:flex;flex-direction:column;gap:1px}.rnew header b{font-size:12px;color:#5c6b66}.rnew header span{font-size:12px}
+.rnew .rx{width:36px;height:36px;border-radius:50%;border:0;background:#eef2f0;display:grid;place-items:center;cursor:pointer;flex:none}.rnew .rx svg{width:18px;height:18px}
+.rnew h2{font-size:22px;margin:4px 0 12px;font-weight:800}
+.rhero{border-radius:18px;padding:16px 16px 14px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,#0b7a4b,#13965f)}.rhero.warn{background:linear-gradient(135deg,#b3261e,#d9483b)}
+.rhero.ok:has(.rbadge){display:flex;gap:14px;align-items:center}.rbadge{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:28px;font-weight:800;flex:none}
+.rtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rbig{font-size:40px;font-weight:850;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}.rhero p{margin:4px 0 0}.rhl{font-size:18px;font-weight:700}.rsub{font-size:15px;opacity:.92}
+.rpct{background:#fff;color:#0b7a4b;border-radius:999px;padding:3px 10px;font-weight:800;font-size:16px}
+.rbars{display:grid;gap:8px;margin:0 2px 14px}.rbars>div{display:grid;grid-template-columns:86px 1fr auto;align-items:center;gap:8px;font-size:14px}.rbars span{color:#5c6b66;font-weight:650}.rbars b{font-variant-numeric:tabular-nums;min-width:64px;text-align:end}
+.rbars .bar{display:block;height:14px;border-radius:7px;min-width:4px}.bar.r{background:#d9483b}.bar.g{background:#13965f}
+.rconv{background:#f3f6f4;border-radius:16px;padding:12px 14px;margin-bottom:12px}.rch{display:flex;justify-content:space-between;align-items:center;gap:10px}.rch b{font-size:16px}
+.step{display:flex;align-items:center;gap:6px}.step button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:22px;font-weight:700;cursor:pointer;color:#0b7a4b}
+.step input{width:58px;height:40px;text-align:center;font-size:18px;font-weight:800;border:1.5px solid #d5dcd9;border-radius:12px;background:#fff}.prn{display:none}
+.rconvR{margin:8px 0 2px;font-size:16px}.rconvR b{font-size:26px;color:#0b7a4b;font-weight:850}.rconv small{color:#6a7873;font-size:12px}
+.rnew h3{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#5c6b66;margin:14px 2px 6px}.rnew h3.mut{color:#8a9691}
+.rrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #eef1f0}.ric{font-size:22px;width:30px;text-align:center;flex:none}.rnm{flex:1;min-width:0}.rnm b{display:block;font-size:15px}.rnm small{color:#6a7873;font-size:12px}
+.rnum{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}.rnum s{color:#a0aaa6;font-size:13px}.rnum b{font-size:17px}.rnum em{color:#9a5b00;font-size:13px}
+.rclear{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 2px 4px;font-size:13px}.rclear span{color:#0b7a4b;font-weight:700;margin-inline-end:2px}.rclear i{font-style:normal;background:#eef6f1;color:#245a40;border-radius:999px;padding:3px 9px}.rfail span{color:#9a5b00}.rfail i{background:#fff4e0;color:#7a4a00}
+.rdet{margin:10px 2px;color:#3d4c47;font-size:14px;font-weight:600}
+.rhow{margin:6px 2px 12px;font-size:13px;color:#5c6b66}.rhow summary{cursor:pointer;font-weight:650;color:#3d4c47}.rhow p{margin:6px 0}
+.night .rnew{background:#14262a;color:#eef6f2}.night .rnew .rx,.night .rconv{background:#1d3439}.night .rrow{border-color:#24403f}.night .step button,.night .step input{background:#24403f;color:#eef6f2;border-color:#2f4f4d}.night .rclear i{background:#1f3d33;color:#cde9da}.night .rnew h3,.night .rbars span,.night .rhow,.night .rhow summary,.night .rdet{color:#a9bdb6}
+@media print{.rnew{max-height:none;overflow:visible}.prn{display:inline;font-size:20px;font-weight:800}.rhow[open] p,.rhow p{display:block}.rhero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
