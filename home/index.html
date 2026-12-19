@@ -19,28 +19,28 @@
 *{box-sizing:border-box;margin:0}
 html,body{min-height:100%}
 body{font:500 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--sand);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;background:var(--night)}
-.page{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 22px 28px;overflow:hidden}
+.page{position:relative;height:100vh;height:100dvh;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vh,48px);padding:24px 18px 28px;overflow:hidden}
 .page::before{content:"";position:absolute;inset:0;background:url(bg.webp) center/cover no-repeat;transform:scale(1.03);animation:drift 30s ease-in-out infinite alternate}
 @keyframes drift{to{transform:scale(1.1) translate(-1.5%,-1%)}}
 .page>*{position:relative;z-index:1}
-header{text-align:center;max-width:720px;background:rgba(31,27,18,.86);border:1px solid rgba(243,233,214,.18);border-radius:24px;padding:22px 34px 24px;backdrop-filter:blur(8px)}
-.team{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--sand-2)}
-.team img{width:34px;height:34px;border-radius:9px}
-h1{margin-top:18px;font-size:clamp(52px,9vw,88px);line-height:1;font-weight:800;letter-spacing:-.035em}
+header{text-align:center;max-width:760px;text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 22px rgba(0,0,0,.55)}
+.team{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#fff}
+.team img{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+h1{margin-top:10px;font-size:clamp(46px,min(9vw,11vh),88px);line-height:1;font-weight:800;letter-spacing:-.035em}
 h1 span{color:var(--ember);font-weight:700;font-size:.55em;margin-left:.3em;letter-spacing:0}
 .tag{margin-top:14px;font-size:clamp(18px,2.4vw,22px);font-weight:600;line-height:1.35}
-.meta{margin-top:8px;font-size:14px;color:var(--sand-2)}
+.meta{margin-top:6px;font-size:14px;font-weight:600;color:#fff}
 
 /* Triangle of links: one on top, two below */
-.tri{position:relative;width:min(860px,100%);margin-top:48px;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"top top" "left right";row-gap:34px;column-gap:clamp(40px,10vw,140px)}
+.tri{position:relative;width:min(760px,100%);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"top top" "left right";row-gap:clamp(16px,4vh,34px);column-gap:clamp(18px,10vw,140px)}
 .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .lines polygon{fill:none;stroke:rgba(255,248,236,.9);stroke-width:2;stroke-dasharray:6 8;vector-effect:non-scaling-stroke;animation:march 1.6s linear infinite}
 @keyframes march{to{stroke-dashoffset:-28}}
-.tile{box-shadow:0 10px 28px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--sand);background:rgba(31,27,18,.82);border:1px solid rgba(243,233,214,.18);border-radius:22px;padding:24px 22px 22px;backdrop-filter:blur(8px);transition:transform .2s ease,border-color .2s ease,background .2s ease;width:100%;max-width:320px;justify-self:center}
+.tile{box-shadow:0 10px 28px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--sand);background:rgba(31,27,18,.82);border:1px solid rgba(243,233,214,.18);border-radius:22px;padding:clamp(14px,2.6vh,24px) 18px;backdrop-filter:blur(8px);transition:transform .2s ease,border-color .2s ease,background .2s ease;width:100%;max-width:280px;justify-self:center}
 .tile:hover{transform:translateY(-4px);background:rgba(43,37,25,.92)}
 .tile:focus-visible{outline:3px solid var(--sand);outline-offset:4px}
 .t-app{grid-area:top}.t-rep{grid-area:left}.t-drv{grid-area:right}
-.ic{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin-bottom:6px}
+.ic{width:clamp(46px,7vh,62px);height:clamp(46px,7vh,62px);border-radius:50%;display:grid;place-items:center;margin-bottom:6px}
 .ic svg{width:28px;height:28px}
 .t-app .ic{background:var(--route);color:#fff;box-shadow:0 0 0 6px rgba(74,144,255,.18)}
 .t-rep .ic{background:var(--ember);color:var(--night);box-shadow:0 0 0 6px rgba(232,131,58,.18)}
@@ -48,21 +48,12 @@ h1 span{color:var(--ember);font-weight:700;font-size:.55em;margin-left:.3em;lett
 .t-app:hover{border-color:var(--route)}.t-rep:hover{border-color:var(--ember)}.t-drv:hover{border-color:var(--leaf)}
 .tile h2{font-size:20px;font-weight:700;letter-spacing:-.015em}
 .tile p{font-size:14.5px;color:var(--sand-2);max-width:250px}
-.go{margin-top:8px;font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px}
-.t-app .go{background:var(--route);color:#fff}
-.t-rep .go{background:var(--ember);color:var(--night)}
-.t-drv .go{background:var(--leaf);color:var(--night)}
-footer{margin-top:auto;margin-top:48px;text-align:center;font-size:12.5px;color:var(--sand-2);max-width:780px;background:rgba(31,27,18,.86);border-radius:14px;padding:10px 16px}
-footer p+p{margin-top:4px;opacity:.8}
+.credit{position:absolute;right:10px;bottom:6px;z-index:1;font-size:10.5px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 
 @media (max-width:640px){
-  .page{padding-top:36px}
-  header{padding:18px 18px 20px}
-  .tri{margin-top:34px;column-gap:14px;row-gap:22px}
-  .tile{padding:18px 12px 16px;border-radius:18px}
-  .ic{width:50px;height:50px}.ic svg{width:24px;height:24px}
-  .tile h2{font-size:17px}.tile p{font-size:13px}
-  .t-app{max-width:300px}
+  .tile h2{font-size:16px}
+  .credit{left:10px;text-align:center;font-size:9.5px}
+  .t-app{max-width:220px}
 }
 @media (prefers-reduced-motion:reduce){.page::before,.lines polygon{animation:none}.tile{transition:none}}
 </style>
@@ -81,30 +72,21 @@ footer p+p{margin-top:4px;opacity:.8}
 
     <a class="tile t-app" href="https://sifanahabtamu4.github.io/track1_environment/?guide=1" target="_blank" rel="noopener">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span>
-      <h2>Open the app</h2>
-      <p>Try Athar in your browser, with the first-use guide. Nothing to install.</p>
-      <span class="go">Open Athar</span>
+      <h2>Try Athar</h2>
     </a>
 
     <a class="tile t-rep" href="Athar_Milestone3_Report.pdf" download="Athar_Milestone3_Report.pdf" type="application/pdf">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>
       <h2>Download the report</h2>
-      <p>Who tested Athar, what happened and what we changed (PDF, 6 MB).</p>
-      <span class="go">Download PDF</span>
     </a>
 
     <a class="tile t-drv" href="https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing" target="_blank" rel="noopener">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M10.5 10.5v5l4-2.5-4-2.5Z" fill="currentColor"/></svg></span>
       <h2>Open the Drive folder</h2>
-      <p>The demo video and the survey results, in the team's Google Drive.</p>
-      <span class="go">Open folder</span>
     </a>
   </nav>
 
-  <footer>
-    <p>Sifana Habtamu Eshetu · Amanuel Mulugeta Endale · Japi Gezachew Wolde · Saron Araya</p>
-    <p>Background: a screen from the Athar app. Imagery: Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0, modified Copernicus Sentinel data) · map data © OpenStreetMap contributors · habitat: EAD via ADSDI</p>
-  </footer>
+  <p class="credit">Imagery: Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0) · © OpenStreetMap · habitat: EAD via ADSDI</p>
 </div>
 </body>
 </html>
