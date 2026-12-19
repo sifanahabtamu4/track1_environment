@@ -6,7 +6,7 @@ Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
 
 | | |
 |---|---|
-| **For judges: proof in one file** | [JUDGES.md](JUDGES.md): the MVP working, data flow, how to run it, what is new, what is real and what is simulated |
+| **Guide for the judges** | [JUDGES.md](JUDGES.md): the MVP working, data flow, how to run it, what is new, what is real and what is simulated |
 | **Live app** | https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in, no install) |
 | **Test report (PDF)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
 | **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes) |

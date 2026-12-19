@@ -1,4 +1,4 @@
-# Athar: proof for the judges
+# Athar أثر: Guide for the Judges
 
 Team TriplePoint · Track 1: Environment
 
