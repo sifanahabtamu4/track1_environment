@@ -37,7 +37,9 @@ From left to right: a route checked against EAD habitat, one suggested detour, t
 | Al Remah, official DCT route, 95.1 km | 13.71 km | 5.60 km with "Use all" (−59%) | +165 m |
 | All four official DCT routes, 411.89 km | 29.42 km | 3.72 km if every detour is passable (−87%) | +5.62 km |
 
-How to reproduce these: section 4 below, and the [route bulletin](audit.html).
+How to reproduce these: section 3 below, and the [route bulletin](audit.html).
+
+**Satellite check of the old plant map** (Google Earth Engine, Sentinel-2 images, Feb–Apr 2025–26, run on 18 Dec 2026): **949 of 959** mapped plant areas in the Asab area are still greener than the non-habitat sand within 250 m (median difference 0.037 NDVI), including all 18 areas crossed by the Asab to Hameem drive. Over 2019–2026, 889 of 969 areas are stable, 31 show a possible decline and 49 a possible recovery. These are relative signals from 10 m images, not a ground survey. Results: `monitor_data.json`, `monitor_patches.json`; the app shows them on the route card in the Asab area.
 
 ---
 
@@ -60,7 +62,7 @@ flowchart LR
   G --> L[Live drive<br/>live.js LiveSession:<br/>warnings, way out, voice]
   P --> L
   L --> T[Trip report and<br/>field reports]
-  S[(Sentinel-2 via<br/>Google Earth Engine)] --> M[Monthly satellite check<br/>monitor/run_monitor.py]
+  S[(Sentinel-2 via<br/>Google Earth Engine)] --> M[Satellite check<br/>monitor/run_monitor.py]
   M --> N[monitor_data.json,<br/>monitor_patches.json]
   N --> R
 ```
@@ -91,7 +93,7 @@ flowchart LR
 | `services.js`, `roads.js` | EAD habitat layers, routing on real roads, place search, elevation |
 | `features.js`, `guide.js`, `sw.js` | QR sharing, field reports, trip report, terrain check, ground checklist, first-use guide, offline cache |
 | `circuits.js`, `audit.html` | Official DCT trails and the route bulletin |
-| `monitor/`, `.github/workflows/satellite-flags.yml` | Monthly satellite check, run by GitHub Actions |
+| `monitor/`, `.github/workflows/satellite-flags.yml` | Satellite check in Google Earth Engine, run by GitHub Actions |
 | `milestone3/` | The Milestone 3 version, the Python analysis scripts and the automated checks |
 
 ### How to run it
@@ -112,7 +114,7 @@ flowchart LR
   ```
   Both were re-run on 19 Dec 2026 from a fresh `npm install` and finished without errors, with the results listed in the checks' README. The checks load `engine.js`, `geo.js` and `live.js` from `milestone3/app/js/`, which are identical to the live app's files. Expected results were written before running, in [milestone3/tests/EXPECTED.md](milestone3/tests/EXPECTED.md). All checks and their results: [milestone3/tests/README.md](milestone3/tests/README.md).
 - **Independent check in Python:** [milestone3/analysis/route_habitat_check.py](milestone3/analysis/route_habitat_check.py) measures any GPX or KML route against the EAD habitat download, without using the app's code. The engine and the Python script agree on the Asab to Hameem drive (check 2: all 11 detours identical). Setup and the habitat download link: [milestone3/analysis/README.md](milestone3/analysis/README.md).
-- **Satellite check:** `monitor/run_monitor.py` runs monthly on GitHub Actions with a Google Earth Engine service account; the key is a repository secret and is not in the code.
+- **Satellite check:** `monitor/run_monitor.py` uses a Google Earth Engine service account registered for non-commercial use. It ran on 18 Dec 2026 (the two "Update satellite flags" commits) and is set to run monthly once the Earth Engine key is added as a repository secret; the key is never stored in the code. It can also be run by hand: set `EE_PROJECT` and sign in to Earth Engine, then `python monitor/run_monitor.py`.
 
 ---
 
@@ -127,7 +129,7 @@ flowchart LR
 | While driving: the dashed detour **before** an area, and the **shortest way out** after entering | Practice mode, **Start**, **Watch it** | `app.js` `offerAhead`, `previewOut`; `live.js` |
 | Measures habitat crossed **per convoy** on a receipt | **Receipt** on the route card | `app.js`, `features.js` |
 | Measures the **official DCT routes** against habitat | [audit.html](audit.html) | `circuits.js`, `audit.html` |
-| Checks every month whether mapped plant areas are **still green** | Plant-map check on the route card (Asab area) | `monitor/run_monitor.py` |
+| Checks whether mapped plant areas are **still green**, with Sentinel-2 images in Google Earth Engine | Plant-map check on the route card (Asab area) | `monitor/run_monitor.py` |
 
 Comparison with existing apps (Navra, Desert Maps, GeoEnvAE, onX Offroad and others): [README, What exists and what is new](README.md#what-exists-and-what-is-new).
 
@@ -141,7 +143,7 @@ Comparison with existing apps (Navra, Desert Maps, GeoEnvAE, onX Offroad and oth
 | The Asab to Hameem drive: a real recorded GPS track (the file is not published, for licence reasons; the figures are reproducible with the analysis script) | **Preview drive** ("Watch it") simulates the car moving along the route |
 | The four official DCT routes, from their published lines | Testers used the live app from Dubai, not in Al Dhafra: real data, simulated trip |
 | Road routing, place search and elevation from live public services | Convoy figures (km of tyre tracks kept off habitat) are an exposure estimate: cars × km saved, not measured damage |
-| The monthly satellite check runs on real Sentinel-2 images | Satellite flags are relative signals, not a ground survey, and cover the Asab area only |
+| The satellite check ran on real Sentinel-2 images on 18 Dec 2026 | Satellite flags are relative signals, not a ground survey, and cover the Asab area only |
 | The automated checks in `milestone3/tests/` run the app's own engine: `engine.js`, `geo.js` and `live.js` in `milestone3/app/js/` are identical to the live app's files | Those checks use made-up routes and shapes, stated in their README |
 
 **Other limits:** the EAD habitat map dates from 2011–13. Detours use about 30 m elevation data, which misses small dunes, and are not surveyed tracks. Sabkha, fences and private land rely on the leader's checklist. Automatic detection of new vehicle tracks from satellite images was tested and turned off, because it picked up dune ripples instead of tracks.

@@ -68,7 +68,7 @@ Off-road driving is a major weekend and festival activity in Al Dhafra. Convoys 
 3. **Show the result on a receipt.** Habitat crossed before and after, a map of the route, each habitat layer, the number of detours used, and the tyre tracks kept off habitat for the whole convoy (the leader sets the number of cars). It can be printed or saved as a PDF.
 4. **Share with the convoy.** A QR code or link carries the approved route inside the link itself; nothing is uploaded. The follower's phone checks the route again.
 5. **Warn while driving.** Sound, vibration and voice in English or Arabic before plants and no-entry areas. If the driver keeps their own line, Athar shows the dashed detour before the area; if they still go in, it draws the shortest way out and back to the route.
-6. **Report and monitor.** Field reports with photo and GPS, a trip report, and a monthly satellite check of whether the mapped plant areas are still green.
+6. **Report and monitor.** Field reports with photo and GPS, a trip report, and a satellite check in Google Earth Engine of whether the mapped plant areas are still green: on 18 Dec 2026, 949 of 959 plant areas in the Asab area were still greener than the sand around them.
 
 It works without signal after the first visit: the habitat check and the warnings run on the phone. Interface and voice are in English and Arabic. Full details: [FEATURES.md](FEATURES.md).
 
@@ -149,7 +149,7 @@ Our own team tests also led to changes on 18–19 Dec: a recorded preview drive 
 | `features.js`, `guide.js`, `sw.js` | Sharing, field reports, trip report, first-use guide, offline cache |
 | `circuits.js`, `audit.html` | Official DCT trails and the route bulletin |
 | `asab_exact.js`, `habitat_overview.js` | Offline copies of the habitat map (exact for Asab, simplified for the emirate) |
-| `monitor/`, `.github/workflows/` | Monthly satellite check (Google Earth Engine) |
+| `monitor/`, `.github/workflows/` | Satellite check in Google Earth Engine: ran on 18 Dec 2026 (the two "Update satellite flags" commits) and is set to run monthly once the Earth Engine key is added as a repository secret |
 | `milestone3/` | The Milestone 3 version and its evidence |
 | `JUDGES.md` | Proof for the judges in one file |
 | `home/`, `judges.html` | Project page and page for judges |
