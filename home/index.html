@@ -22,7 +22,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-stretch:100%;color:var(--ink);background:var(--haze);-webkit-font-smoothing:antialiased}
-[lang=ar] body,[lang=ar] .tag,[lang=ar] .stop b,[lang=ar] .stop small,[lang=ar] .team{font-family:"Kufi","Archivo",system-ui,sans-serif}
+[lang=ar] body,[lang=ar] .tag,[lang=ar] .stop b,[lang=ar] .team{font-family:"Kufi","Archivo",system-ui,sans-serif}
 
 .page{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;padding:clamp(16px,3vh,28px) clamp(18px,4vw,56px) clamp(22px,5vh,52px);
   background:var(--dune) url(liwa.webp) 62% 38%/cover no-repeat;isolation:isolate}
@@ -45,11 +45,10 @@ h1 .ar{font-family:"Kufi",sans-serif;font-weight:800;font-stretch:100%;font-size
 .track{position:relative;align-self:end;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.4vw,32px);padding-top:26px}
 .trail{position:absolute;left:0;right:0;top:0;width:100%;height:12px;overflow:visible}
 .trail line{stroke:var(--trail);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 9;filter:drop-shadow(0 1px 2px rgba(43,34,25,.35))}
-.stop{position:relative;display:block;text-decoration:none;color:var(--ink);background:var(--plate);border-radius:6px 16px 16px 16px;padding:16px 18px 15px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stop{position:relative;display:block;justify-self:start;width:max-content;max-width:100%;text-decoration:none;color:var(--ink);background:var(--plate);border-radius:6px 16px 16px 16px;padding:18px 20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 [dir=rtl] .stop{border-radius:16px 6px 16px 16px}
 .stop::before{content:"";position:absolute;top:-33px;inset-inline-start:0;width:16px;height:16px;border-radius:50%;background:var(--shadow);box-shadow:0 0 0 4px var(--trail),0 1px 6px rgba(43,34,25,.4);transition:transform .2s ease}
 .stop b{display:block;font-weight:700;font-size:clamp(17px,2.4vh,20px);letter-spacing:-.01em}
-.stop small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--shadow)}
 .stop:hover b{text-decoration:underline;text-decoration-color:var(--shadow);text-decoration-thickness:2px;text-underline-offset:4px}
 .stop:hover::before{transform:scale(1.25)}
 .stop:focus-visible{outline:3px solid var(--shadow);outline-offset:3px}
@@ -73,7 +72,7 @@ h1 .ar{font-family:"Kufi",sans-serif;font-weight:800;font-stretch:100%;font-size
   .track{grid-template-columns:1fr;gap:14px;padding-top:0;padding-inline-start:30px}
   .trail{left:1px;top:26px;width:12px;height:calc(100% - 52px)}
   [dir=rtl] .trail{left:auto;right:1px}
-  .stop::before{top:18px;inset-inline-start:-31px}
+  .stop::before{top:calc(50% - 8px);inset-inline-start:-31px}
   .stop{padding:13px 16px 12px}
 }
 @media (max-width:720px) and (prefers-reduced-motion:no-preference){.trail,[dir=rtl] .trail{animation-name:revealY}}
@@ -97,20 +96,20 @@ h1 .ar{font-family:"Kufi",sans-serif;font-weight:800;font-stretch:100%;font-size
   <nav class="track" aria-label="Athar">
     <svg class="trail" id="trail" aria-hidden="true" focusable="false"><line id="tl" x1="0" y1="6" x2="100%" y2="6"/></svg>
     <a class="stop" href="https://sifanahabtamu4.github.io/track1_environment/?guide=1" target="_blank" rel="noopener">
-      <b data-t="a1">Open the app</b><small data-t="a2">Runs in your browser, with a short guide</small>
+      <b data-t="a1">Open the app</b>
     </a>
     <a class="stop" href="https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing" target="_blank" rel="noopener">
-      <b data-t="v1">Watch demo video</b><small data-t="v2">In the team's Google Drive</small>
+      <b data-t="v1">Watch demo video</b>
     </a>
     <a class="stop" href="Athar_Milestone3_Report.pdf" download="Athar_Milestone3_Report.pdf">
-      <b data-t="r1">Read the report</b><small data-t="r2">Downloads as a PDF, 6 MB</small>
+      <b data-t="r1">Read the report</b>
     </a>
   </nav>
 </div>
 <script>
 (function () {
   var AR = { team: 'فريق TriplePoint', tag: 'يُبقي قوافل الطرق الوعرة في الظفرة بعيدًا عن النباتات الصحراوية المحمية.',
-    a1: 'افتح التطبيق', a2: 'يعمل في المتصفح، مع دليل قصير', v1: 'شاهد فيديو العرض', v2: 'في مجلد الفريق على Google Drive', r1: 'اقرأ التقرير', r2: 'يُنزَّل بصيغة PDF، 6 ميغابايت' };
+    a1: 'افتح التطبيق', v1: 'شاهد فيديو العرض', r1: 'اقرأ التقرير' };
   var EN = {}; document.querySelectorAll('[data-t]').forEach(function (e) { EN[e.dataset.t] = e.textContent; });
   var b = document.getElementById('lang'), page = document.documentElement;
   var mq = window.matchMedia('(max-width:720px)');
