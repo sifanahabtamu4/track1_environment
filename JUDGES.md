@@ -8,6 +8,7 @@ Athar checks an off-road route against the Environment Agency – Abu Dhabi (EAD
 |---|---|
 | **Live app** (phone or laptop, no sign-in) | https://sifanahabtamu4.github.io/track1_environment/ (add `?guide=1` for the first-use guide) |
 | **Field test video** (live GPS, in this repository) | [Play](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) · [media/athar-field-demo.mp4](media/athar-field-demo.mp4) |
+| **Desktop demo video** (the app on a laptop, in this repository) | [Play](https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4) · [media/athar-desktop-demo.mp4](media/athar-desktop-demo.mp4) |
 | **Test report (PDF, in this repository)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
 | **Demo video, test report, survey results** | [Team Google Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing) |
 | **Try it yourself in 2 minutes** | [DEMO.md](DEMO.md) |
@@ -33,6 +34,10 @@ From left to right: a route checked against EAD habitat, one suggested detour, t
 <a href="https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4"><img src="media/athar-field-demo.jpg" width="270" alt="Field test video: a team member walks toward shrubs and a no-entry area with Athar on a tablet; play button"></a>
 
 **Field test with live GPS (2 min 41 s):** a team member walks with Athar on a tablet toward shrubs and a no-entry area drawn in Practice mode. Athar warns before the area, shows the detour, and draws the way out after he walks in. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (opens in the browser) · [file in the repository](media/athar-field-demo.mp4)
+
+<a href="https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4"><img src="media/athar-desktop-demo.jpg" width="424" alt="Desktop demo video: Athar on a laptop; play button"></a>
+
+**The app on a laptop (4 min 50 s):** a screen recording of the live app, from the start screen to checking a route, choosing detours and driving it. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4) (opens in the browser) · [file in the repository](media/athar-desktop-demo.mp4)
 
 **Measured on real routes** (route line against EAD's mapped habitat polygons):
 
