@@ -7,6 +7,7 @@ Athar checks an off-road route against the Environment Agency – Abu Dhabi (EAD
 | What | Where |
 |---|---|
 | **Live app** (phone or laptop, no sign-in) | https://sifanahabtamu4.github.io/track1_environment/ (add `?guide=1` for the first-use guide) |
+| **Test report (PDF, in this repository)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
 | **Demo video, test report, survey results** | [Team Google Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing) |
 | **Try it yourself in 2 minutes** | [DEMO.md](DEMO.md) |
 | **Route bulletin** (four official DCT routes measured) | [audit.html](https://sifanahabtamu4.github.io/track1_environment/audit.html) |

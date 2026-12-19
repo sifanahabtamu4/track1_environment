@@ -8,6 +8,7 @@ Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
 |---|---|
 | **For judges: proof in one file** | [JUDGES.md](JUDGES.md): the MVP working, data flow, how to run it, what is new, what is real and what is simulated |
 | **Live app** | https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in, no install) |
+| **Test report (PDF)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
 | **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes) |
 | **Try it in 2 minutes** | [DEMO.md](DEMO.md) |
 | **Route bulletin** | [Four official DCT routes measured against EAD habitat](https://sifanahabtamu4.github.io/track1_environment/audit.html) |
@@ -83,7 +84,7 @@ Step-by-step version with what to look for: [DEMO.md](DEMO.md).
 
 ## Tested with real people, and what we changed
 
-Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report and survey results are in the [team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes).
+Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report is in this repository ([PDF](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf)); the survey results are in the [team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes).
 
 | What testers told us | What we changed |
 |---|---|
