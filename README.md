@@ -11,7 +11,7 @@ Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
 | **Field test video** | [Play](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (live GPS on a tablet, 2:41) |
 | **Desktop demo video** | [Play](https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4) (the app on a laptop, 4:50) |
 | **Test report (PDF)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
-| **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1t_Bb_9oACx5I83kj6wXQYM_Q46CyXnyX?usp=sharing) |
+| **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing) |
 | **Try it in 2 minutes** | [DEMO.md](DEMO.md) |
 | **Route bulletin** | [Four official DCT routes measured against EAD habitat](https://sifanahabtamu4.github.io/track1_environment/audit.html) |
 | **Page for judges** | [judges.html](https://sifanahabtamu4.github.io/track1_environment/judges.html) |
@@ -48,7 +48,7 @@ Figures are the route line measured against EAD's mapped habitat polygons. They 
 
 | Criterion | Section |
 |---|---|
-| Working MVP (30) | [What Athar does](#what-athar-does) · [Try it](#try-it-in-2-minutes) · [Results](#results-at-a-glance) · [video](https://drive.google.com/drive/folders/1t_Bb_9oACx5I83kj6wXQYM_Q46CyXnyX?usp=sharing) |
+| Working MVP (30) | [What Athar does](#what-athar-does) · [Try it](#try-it-in-2-minutes) · [Results](#results-at-a-glance) · [video](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing) |
 | Problem and fit (20) | [The problem](#the-problem) · [Who it is for](#who-it-is-for) |
 | Evidence from real users (20) | [Tested with real people](#tested-with-real-people-and-what-we-changed) |
 | Novelty (15) | [What exists and what is new](#what-exists-and-what-is-new) |
@@ -94,7 +94,7 @@ Step-by-step version with what to look for: [DEMO.md](DEMO.md).
 
 ## Tested with real people, and what we changed
 
-Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report is in this repository ([PDF](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf)), and the videos from both milestones are in the [team Drive folder](https://drive.google.com/drive/folders/1t_Bb_9oACx5I83kj6wXQYM_Q46CyXnyX?usp=sharing).
+Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report is in this repository ([PDF](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf)); the Milestone 3 demo videos are in the [team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing).
 
 | What testers told us | What we changed |
 |---|---|
