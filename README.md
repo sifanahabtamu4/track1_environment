@@ -6,11 +6,13 @@ Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
 
 | | |
 |---|---|
+| **For judges: proof in one file** | [JUDGES.md](JUDGES.md): the MVP working, data flow, how to run it, what is new, what is real and what is simulated |
 | **Live app** | https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in, no install) |
 | **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes) |
 | **Try it in 2 minutes** | [DEMO.md](DEMO.md) |
 | **Route bulletin** | [Four official DCT routes measured against EAD habitat](https://sifanahabtamu4.github.io/track1_environment/audit.html) |
 | **Page for judges** | [judges.html](https://sifanahabtamu4.github.io/track1_environment/judges.html) |
+| **Project page** | [home/](https://sifanahabtamu4.github.io/track1_environment/home/) |
 | **Milestone 3 version** | [milestone3/](milestone3/) |
 
 <p>
@@ -148,6 +150,7 @@ Our own team tests also led to changes on 18–19 Dec: a recorded preview drive 
 | `asab_exact.js`, `habitat_overview.js` | Offline copies of the habitat map (exact for Asab, simplified for the emirate) |
 | `monitor/`, `.github/workflows/` | Monthly satellite check (Google Earth Engine) |
 | `milestone3/` | The Milestone 3 version and its evidence |
+| `JUDGES.md` | Proof for the judges in one file |
 | `home/`, `judges.html` | Project page and page for judges |
 
 ## Data, credits and licence
