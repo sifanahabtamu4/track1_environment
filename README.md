@@ -94,7 +94,7 @@ Step-by-step version with what to look for: [DEMO.md](DEMO.md).
 
 ## Tested with real people, and what we changed
 
-Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report is in this repository ([PDF](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf)); the survey results are in the [team Drive folder](https://drive.google.com/drive/folders/1t_Bb_9oACx5I83kj6wXQYM_Q46CyXnyX?usp=sharing).
+Four people outside the team tested the live app on 15 Dec 2026: 2 students, 1 driver and 1 who did not give a role. The form recorded roles only, not names. All four were in Dubai, so they used real Al Dhafra data in a simulation. All four said they would use Athar before an off-road trip; ease of use was 3, 3, 4 and 3 out of 5. The full test report is in this repository ([PDF](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf)), and the videos from both milestones are in the [team Drive folder](https://drive.google.com/drive/folders/1t_Bb_9oACx5I83kj6wXQYM_Q46CyXnyX?usp=sharing).
 
 | What testers told us | What we changed |
 |---|---|
