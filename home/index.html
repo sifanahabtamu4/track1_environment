@@ -24,7 +24,7 @@ html{background:var(--sand)}
 body{font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--ink);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;min-height:100vh}
 [dir=rtl] body{letter-spacing:0}
 a{color:inherit}
-.hero{position:relative;min-height:66vh;display:flex;align-items:flex-end;color:#fff;background:url(https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Liwa_Desert_Dune.jpg/1920px-Liwa_Desert_Dune.jpg) center 55%/cover no-repeat,#c9803f url(dunes.webp) 60% 70%/cover no-repeat;padding:28px 22px 34px}
+.hero{position:relative;min-height:66vh;display:flex;align-items:flex-end;color:#fff;background:#c9803f url(liwa.webp) 60% 42%/cover no-repeat;padding:28px 22px 34px}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,32,12,.18) 0%,rgba(60,32,12,0) 30%,rgba(60,32,12,.12) 55%,rgba(60,28,10,.62) 100%)}
 .hero>*{position:relative}
 .top{position:absolute;top:18px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between}
@@ -63,7 +63,6 @@ main{padding:0 22px 48px}
 footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:var(--sub);font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 @media (max-width:760px){.cards{grid-template-columns:1fr}.cards{margin-top:-20px}.hero{min-height:50vh}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
-.credit{max-width:1040px;margin:22px auto 0;padding:0 22px;font-size:12px;color:var(--sub)}.credit a{color:inherit}
 </style>
 </head>
 <body>
@@ -101,7 +100,6 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:v
 
 
   </div>
-  <p class="credit"><a href="https://commons.wikimedia.org/wiki/File:Liwa_Desert_Dune.jpg" target="_blank" rel="noopener">Photo: Liwa Desert Dune</a> by JSPhotography2016, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
 </main>
 
 <script>
