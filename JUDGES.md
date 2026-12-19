@@ -2,7 +2,9 @@
 
 Team TriplePoint · Track 1: Environment
 
-Athar checks an off-road route against the Environment Agency – Abu Dhabi (EAD) Critical Habitat map, suggests short detours around it, shares the checked route with the convoy by QR code, and warns the driver by voice on the way.
+Athar helps off-road convoys in Al Dhafra leave the desert as they found it. Before a trip, it measures the planned route against the Critical Habitat map of the Environment Agency – Abu Dhabi (EAD) and proposes short detours around protected plants. The leader then shares the approved route with the whole convoy through a single QR code, and on the way Athar guides each driver by voice, warning before every sensitive area and, should a vehicle stray inside, showing the shortest way out.
+
+This guide gathers everything needed to judge the work: the evidence, how the system is built, how to run it, what is new, and, just as plainly, what is real and what is simulated.
 
 | What | Where |
 |---|---|
@@ -17,9 +19,9 @@ Athar checks an off-road route against the Environment Agency – Abu Dhabi (EAD
 
 ---
 
-## 1. The MVP working
+## 1. The working MVP
 
-Athar is software only: there is no hardware. Everything below can be opened and tried in the live app.
+Athar is entirely software; there is no hardware to demonstrate. Everything shown here can be opened and tried in the live app, on a phone or a laptop, without signing in.
 
 <p>
 <img src="img/readme/route-check.webp" width="19%" alt="Route checked against EAD habitat">
@@ -29,17 +31,17 @@ Athar is software only: there is no hardware. Everything below can be opened and
 <img src="img/readme/warning.webp" width="19%" alt="Spoken warning with the way out">
 </p>
 
-From left to right: a route checked against EAD habitat, one suggested detour, the route receipt, the convoy QR code, and a live warning with the way out.
+From left to right: a route measured against EAD habitat, a suggested detour, the route receipt, the convoy QR code, and a live warning showing the way out.
 
 <a href="https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4"><img src="media/athar-field-demo.jpg" width="270" alt="Field test video: a team member walks toward shrubs and a no-entry area with Athar on a tablet; play button"></a>
 
-**Field test with live GPS (2 min 41 s):** a team member walks with Athar on a tablet toward shrubs and a no-entry area drawn in Practice mode. Athar warns before the area, shows the detour, and draws the way out after he walks in. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (opens in the browser) · [file in the repository](media/athar-field-demo.mp4)
+**Field test with live GPS (2 min 41 s):** a team member carries Athar on a tablet towards shrubs and a no-entry area marked in Practice mode. The app warns him as he approaches, offers the detour, and, once he deliberately walks inside, draws the way out and updates it as he moves. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (opens in the browser) · [file in the repository](media/athar-field-demo.mp4)
 
 <a href="https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4"><img src="media/athar-desktop-demo.jpg" width="424" alt="Desktop demo video: Athar on a laptop; play button"></a>
 
-**The app on a laptop (4 min 50 s):** a screen recording of the live app, from the start screen to checking a route, choosing detours and driving it. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4) (opens in the browser) · [file in the repository](media/athar-desktop-demo.mp4)
+**The app on a laptop (4 min 50 s):** a screen recording of the live app, following one journey from the opening screen through checking a route and choosing detours to driving it. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-desktop-demo.mp4) (opens in the browser) · [file in the repository](media/athar-desktop-demo.mp4)
 
-**Measured on real routes** (route line against EAD's mapped habitat polygons):
+**Measured on real routes** (each route line measured against EAD's mapped habitat polygons):
 
 | Route | Habitat crossed | With Athar's detours | Extra driving |
 |---|---|---|---|
@@ -47,9 +49,9 @@ From left to right: a route checked against EAD habitat, one suggested detour, t
 | Al Remah, official DCT route, 95.1 km | 13.71 km | 5.60 km with "Use all" (−59%) | +165 m |
 | All four official DCT routes, 411.89 km | 29.42 km | 3.72 km if every detour is passable (−87%) | +5.62 km |
 
-How to reproduce these: section 3 below, and the [route bulletin](audit.html).
+Every figure can be reproduced: see section 3 below and the [route bulletin](audit.html).
 
-**Satellite check of the old plant map** (Google Earth Engine, Sentinel-2 images, Feb–Apr 2025–26, run on 18 Dec 2026): **949 of 959** mapped plant areas in the Asab area are still greener than the non-habitat sand within 250 m (median difference 0.037 NDVI), including all 18 areas crossed by the Asab to Hameem drive. Over 2019–2026, 889 of 969 areas are stable, 31 show a possible decline and 49 a possible recovery. These are relative signals from 10 m images, not a ground survey. Results: `monitor_data.json`, `monitor_patches.json`; the app shows them on the route card in the Asab area.
+**Is the plant map still true?** EAD's habitat map dates from 2011–13, so we tested it against recent satellite images (Google Earth Engine, Sentinel-2, February to April 2025–26, run on 18 Dec 2026). **949 of 959** mapped plant areas in the Asab area are still greener than the bare sand within 250 m of them (median difference 0.037 NDVI), including all 18 areas crossed by the Asab to Hameem drive. Across 2019–2026, 889 of 969 areas are stable, 31 show a possible decline and 49 a possible recovery. These are relative signals from 10 m images, offered as supporting evidence rather than a ground survey. Results: `monitor_data.json`, `monitor_patches.json`; the app shows them on the route card in the Asab area.
 
 ---
 
@@ -79,6 +81,8 @@ flowchart LR
 
 ### How the data is structured
 
+Each kind of data takes the simplest form that does the job, and nothing personal leaves the phone.
+
 | Data | Form | Where |
 |---|---|---|
 | Route | One or more lines of points, converted to UTM metres for measuring (proj4) | `geo.js`, `engine.js` |
@@ -94,6 +98,8 @@ flowchart LR
 
 ### How the code is organised
 
+The app is a static website with no server of its own: every file below runs in the visitor's browser, apart from the satellite check, which runs on GitHub Actions.
+
 | File | What it does |
 |---|---|
 | `index.html`, `app.js`, `style.css`, `i18n.js` | The app: map, route card, receipt, trip and warnings, English and Arabic text and voice |
@@ -108,27 +114,29 @@ flowchart LR
 
 ### How to run it
 
-- **The app:** open the live link. To run it locally, it is a static site with no build step:
+- **The app:** the live link is the quickest route. To run it locally, no build step is needed:
   ```
   git clone https://github.com/sifanahabtamu4/track1_environment
   cd track1_environment
   python -m http.server 8000
   ```
   Then open http://localhost:8000.
-- **Automated checks** (Node), on made-up test routes that ship with the repository:
+- **Automated checks** (Node), using test routes that ship with the repository:
   ```
   cd milestone3/tests
   npm install
   node check4_5_cases.js        # six practice routes and detour edge cases
   node check7_walking_desk.js   # live warnings replayed with simulated GPS error
   ```
-  Both were re-run on 19 Dec 2026 from a fresh `npm install` and finished without errors, with the results listed in the checks' README. The checks load `engine.js`, `geo.js` and `live.js` from `milestone3/app/js/`, which are identical to the live app's files. Expected results were written before running, in [milestone3/tests/EXPECTED.md](milestone3/tests/EXPECTED.md). All checks and their results: [milestone3/tests/README.md](milestone3/tests/README.md).
-- **Independent check in Python:** [milestone3/analysis/route_habitat_check.py](milestone3/analysis/route_habitat_check.py) measures any GPX or KML route against the EAD habitat download, without using the app's code. The engine and the Python script agree on the Asab to Hameem drive (check 2: all 11 detours identical). Setup and the habitat download link: [milestone3/analysis/README.md](milestone3/analysis/README.md).
+  Both were re-run on 19 Dec 2026 from a fresh `npm install` and completed without errors, matching the results recorded in the checks' README. The checks load `engine.js`, `geo.js` and `live.js` from `milestone3/app/js/`, which are identical to the live app's files. Expected results were written before running, in [milestone3/tests/EXPECTED.md](milestone3/tests/EXPECTED.md). All checks and their results: [milestone3/tests/README.md](milestone3/tests/README.md).
+- **Independent check in Python:** [milestone3/analysis/route_habitat_check.py](milestone3/analysis/route_habitat_check.py) measures any GPX or KML route against the EAD habitat download, entirely independently of the app's code. On the Asab to Hameem drive the two agree exactly (check 2: all 11 detours identical). Setup and the habitat download link: [milestone3/analysis/README.md](milestone3/analysis/README.md).
 - **Satellite check:** `monitor/run_monitor.py` uses a Google Earth Engine service account registered for non-commercial use. It ran on 18 Dec 2026 (the two "Update satellite flags" commits) and is set to run monthly once the Earth Engine key is added as a repository secret; the key is never stored in the code. It can also be run by hand: set `EE_PROJECT` and sign in to Earth Engine, then `python monitor/run_monitor.py`.
 
 ---
 
 ## 4. What is new, and where to see it
+
+Off-road apps already offer maps, trails and convoy tracking. What none of them does is tell a driver, before and during a trip, whether the route crosses protected plants, and how to avoid them. These are the pieces that make that possible:
 
 | What is new | Where to see it in the app | Where in the code |
 |---|---|---|
@@ -147,6 +155,8 @@ Comparison with existing apps (Navra, Desert Maps, GeoEnvAE, onX Offroad and oth
 
 ## 5. What is real and what is simulated
 
+The judges will test what they read, so we state this as clearly as we can.
+
 | Real | Simulated, sample or estimated |
 |---|---|
 | EAD Critical Habitat layers, fetched live from EAD's public service (ADSDI) | **Practice mode** uses test areas you place on the map yourself, so anyone can try the warnings anywhere. The field test video uses such areas, with real live GPS while walking |
@@ -156,13 +166,13 @@ Comparison with existing apps (Navra, Desert Maps, GeoEnvAE, onX Offroad and oth
 | The satellite check ran on real Sentinel-2 images on 18 Dec 2026 | Satellite flags are relative signals, not a ground survey, and cover the Asab area only |
 | The automated checks in `milestone3/tests/` run the app's own engine: `engine.js`, `geo.js` and `live.js` in `milestone3/app/js/` are identical to the live app's files | Those checks use made-up routes and shapes, stated in their README |
 
-**Other limits:** the EAD habitat map dates from 2011–13. Detours use about 30 m elevation data, which misses small dunes, and are not surveyed tracks. Sabkha, fences and private land rely on the leader's checklist. Automatic detection of new vehicle tracks from satellite images was tested and turned off, because it picked up dune ripples instead of tracks.
+**Limits we state openly:** the EAD habitat map dates from 2011–13. Detours are drawn from elevation data of about 30 m, which cannot see small dunes, and they are suggestions rather than surveyed tracks. Sabkha, fences and private land still depend on the leader's checklist. We also tested automatic detection of new vehicle tracks from satellite images and switched it off, because it mistook dune ripples for tracks; we would rather show less than claim something that does not hold.
 
 ---
 
 ## 6. Partnership
 
-We do not claim a partnership. We have no signed agreement or written confirmation from a partner, so none is listed.
+We do not claim a partnership. Without a signed agreement or a partner's written confirmation, we have chosen to list none.
 
 ---
 
@@ -170,4 +180,4 @@ We do not claim a partnership. We have no signed agreement or written confirmati
 
 Sifana Habtamu Eshetu · Saron Tesfaye Araya · Amanuel Mulugeta Endale · Japi Gezachew Wolde
 
-The commit history shows the work over the month. Who made which commits, including the team's satellite bot and the AI-assisted Milestone 3 commits, is explained in [README, Team and commit history](README.md#team-and-commit-history).
+The commit history records a month of steady work. Who made which commits, including the team's satellite bot and the AI-assisted Milestone 3 commits, is explained in [README, Team and commit history](README.md#team-and-commit-history).
