@@ -299,7 +299,7 @@
     // a real snapshot of the map around the route, taken from the map itself
     const snap = await new Promise((res) => { try { const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }, bb = X.boxOf(fin.concat(orig), 0); let done = false;
       const fin_ = (url) => { if (done) return; done = true; try { map.jumpTo(cam); } catch (er) {} res(url); };
-      map.jumpTo({ pitch: 0, bearing: 0 }); map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: { top: 60, bottom: 60, left: 40, right: 40 }, duration: 0 });
+      map.jumpTo({ pitch: 0, bearing: 0 }); const cv = map.getCanvas(), cw = cv.clientWidth, ch = cv.clientHeight, bandH = Math.min(ch, cw * 0.506), pv = Math.max(20, (ch - bandH) / 2 + 22); map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: { top: pv, bottom: pv, left: 34, right: 34 }, duration: 0 });
       const grab = () => map.once('render', () => { try { fin_(map.getCanvas().toDataURL('image/jpeg', 0.82)); } catch (er) { fin_(''); } });
       map.once('idle', () => { grab(); map.triggerRepaint(); }); setTimeout(() => { grab(); map.triggerRepaint(); }, 3500); setTimeout(() => fin_(''), 5000); } catch (er) { res(''); } });
     const ban = A < 1 ? `<div class="rban ok">${im('shield', 'rbi')}<div><b>${T('rcSafeT')}</b><p>${T('rcSafeS')}</p></div><i class="chev">›</i></div>`
