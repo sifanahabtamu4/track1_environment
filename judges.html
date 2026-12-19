@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athar · Team TriplePoint · Final submission</title>
+<meta name="description" content="Athar checks an off-road route against EAD Critical Habitat in Al Dhafra and suggests short detours around it. Live app, demo video and test report.">
+<style>
+:root{
+  --sand:#f5efe3; --sand-2:#ece2cf; --card:#ffffff; --line:#ddd1ba;
+  --ink:#1d2a22; --sub:#4d5a50;
+  --green:#1f5c3a; --green-2:#174a2e; --green-soft:#e3eee6;
+  --blue:#1553cc; --blue-soft:#e6eefc;   /* Athar route */
+  --red:#b81f33;  --red-soft:#fbe8ea;    /* habitat crossing */
+  --grey:#6b7280;                        /* original route */
+}
+*{box-sizing:border-box}
+html{background:var(--sand)}
+body{margin:0;color:var(--ink);font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--green)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:12px;background:#fff;padding:8px 12px;border-radius:8px;z-index:2}
+
+/* Hero */
+header{padding:44px 0 30px;background:linear-gradient(180deg,var(--sand-2) 0%,var(--sand) 100%);border-bottom:1px solid var(--line)}
+.kicker{margin:0;font-size:14px;font-weight:600;color:var(--green);letter-spacing:.02em}
+h1{margin:6px 0 0;font-size:clamp(44px,8vw,72px);line-height:1;letter-spacing:-.03em;font-weight:800}
+.pitch{margin:14px 0 0;font-size:clamp(18px,2.4vw,22px);max-width:720px;line-height:1.45}
+.stat{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;margin-top:26px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:760px}
+.stat .big{font-size:clamp(34px,5.5vw,48px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.stat .big.hab{color:var(--red)}
+.stat .big.km{color:var(--ink)}
+.stat .lbl{display:block;font-size:15px;color:var(--sub);margin-top:6px;font-weight:500}
+.stat p{flex-basis:100%;margin:4px 0 0;font-size:15px;color:var(--sub)}
+
+/* Cards */
+.cta{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:18px;margin:34px 0 10px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card.main{border:2px solid var(--green);box-shadow:0 10px 28px rgba(31,92,58,.14)}
+.ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;background:var(--green-soft);color:var(--green)}
+.ic svg{width:26px;height:26px}
+.card h2{margin:0;font-size:21px;line-height:1.25}
+.card p{margin:8px 0 18px;color:var(--sub);font-size:16px}
+.btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid var(--green);color:var(--green);background:#fff}
+.btn:hover{background:var(--green-soft)}
+.card.main .btn{background:var(--green);color:#fff}
+.card.main .btn:hover{background:var(--green-2)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* Sections */
+section.block{padding:34px 0;border-top:1px solid var(--line)}
+section.block:first-of-type{border-top:0}
+h2.sec{margin:0 0 14px;font-size:clamp(22px,3vw,28px);letter-spacing:-.01em}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:15px;display:grid;place-items:center}
+.key{display:inline-block;font-weight:700;padding:0 6px;border-radius:6px}
+.key.red{color:var(--red);background:var(--red-soft)}
+.key.blue{color:var(--blue);background:var(--blue-soft)}
+.key.grey{color:#454b55;background:#eceef1}
+
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fact b{display:block;font-size:18px;margin-bottom:2px}
+.fact span{color:var(--sub);font-size:16px}
+.note{margin:16px 0 0;padding:14px 16px;border-left:4px solid var(--green);background:var(--green-soft);border-radius:0 12px 12px 0;font-size:16px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.two > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.two h3{margin:0 0 8px;font-size:18px}
+.two ul{margin:0;padding-left:20px}
+.two li{margin:4px 0}
+
+.tip{margin:22px 0 0;padding:16px 18px;background:var(--card);border:1px dashed var(--green);border-radius:14px}
+
+footer{margin-top:10px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--sub);font-size:15px}
+footer p{margin:4px 0}
+
+@media (max-width:820px){
+  .cta,.two,.facts{grid-template-columns:1fr}
+  header{padding-top:32px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background .15s ease}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the links</a>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">Team TriplePoint · Track 1 – Environment</p>
+    <h1>Athar</h1>
+    <p class="pitch">A web app (no install) that checks an off-road route against EAD Critical Habitat (layer 147) in Al Dhafra and suggests short detours around it.</p>
+    <div class="stat" role="group" aria-label="Headline result">
+      <div><span class="big hab">−87%</span><span class="lbl">habitat crossed</span></div>
+      <div><span class="big km">+2.7 km</span><span class="lbl">driving</span></div>
+      <p>On a real Asab to Hameem drive (106.1 km), the route crossed 7.16 km of habitat. With 11 detours it crosses 0.90 km, for only 2.7 km more driving.</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <section aria-label="Open the app, video and report" class="cta">
+      <article class="card main">
+        <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
+        <h2>Try the live app</h2>
+        <p>Runs in the browser on a phone or laptop. Choose Test field mode to try the full flow wherever you are.</p>
+        <a class="btn" href="https://sifanahabtamu4.github.io/track1_environment/" target="_blank" rel="noopener">Open Athar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="skip">(opens in a new tab)</span></a>
+      </article>
+      <article class="card">
+        <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></div>
+        <h2>Watch the demo video</h2>
+        <p>Our demo video, in the team's Google Drive folder.</p>
+        <a class="btn" href="https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes" target="_blank" rel="noopener">Open the video folder<span class="skip"> (opens in a new tab)</span></a>
+      </article>
+      <article class="card">
+        <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+        <h2>Read the test report</h2>
+        <p>The full test report and the survey results, in the same Drive folder.</p>
+        <a class="btn" href="https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes" target="_blank" rel="noopener">Open the report folder<span class="skip"> (opens in a new tab)</span></a>
+      </article>
+    </section>
+
+    <section class="block" aria-labelledby="how">
+      <h2 class="sec" id="how">How it works</h2>
+      <ol class="steps">
+        <li>Upload a GPX/KML file or draw a route. <span class="key red">Red</span> shows where it crosses habitat, and for how far.</li>
+        <li>It suggests short detours: the <span class="key blue">blue</span> Athar route next to the <span class="key grey">grey</span> original, like a maps app.</li>
+        <li>The driver accepts or rejects each detour, then exports the revised route as GPX.</li>
+        <li>During a trip or a preview, a banner and sound warn before habitat and no-go areas.</li>
+        <li>Routes that cross a major road are sent round the nearest roundabout, the way a car would drive.</li>
+      </ol>
+      <p class="tip"><strong>Tip for judges:</strong> Test field mode lets anyone try the full flow wherever they are.</p>
+    </section>
+
+    <section class="block" aria-labelledby="tested">
+      <h2 class="sec" id="tested">Tested with real people</h2>
+      <p>4 people outside the team tested Athar on 15 Dec 2026 (2 students, 1 driver, 1 unspecified). They used the live link and the video, then answered a 10-question form.</p>
+      <div class="facts">
+        <div class="fact"><b>4 of 4</b><span>would use Athar before an off-road trip</span></div>
+        <div class="fact"><b>4 of 4</b><span>understood the detours and the warnings</span></div>
+        <div class="fact"><b>3, 3, 4, 3 out of 5</b><span>ease scores</span></div>
+        <div class="fact"><b>10 questions</b><span>in the feedback form</span></div>
+      </div>
+      <p class="note"><strong>This was a simulation.</strong> The testers were not in Al Dhafra. The Al Dhafra habitat data and the Asab to Hameem drive are real.</p>
+    </section>
+
+    <section class="block" aria-labelledby="next">
+      <h2 class="sec" id="next">What we learned and what's next</h2>
+      <div class="two">
+        <div>
+          <h3>What we changed after testing</h3>
+          <ul>
+            <li>Road crossings now go through a roundabout or junction.</li>
+            <li>Each tester adds their own test field, and checked routes are saved.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Next steps</h3>
+          <ul>
+            <li>One-finger drawing and ready-made routes.</li>
+            <li>Text labels on the map.</li>
+            <li>Bigger text and spoken warnings.</li>
+            <li>Offline maps.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Team TriplePoint:</strong> Sifana Habtamu Eshetu (leader), Amanuel Mulugeta Endale, Japi Gezachew Wolde, Saron Araya</p>
+    <p>Track 1 – Environment · Edition 2 · Final submission</p>
+    <p><a href="https://github.com/sifanahabtamu4/track1_environment" target="_blank" rel="noopener">Source code on GitHub<span class="skip"> (opens in a new tab)</span></a></p>
+  </div>
+</footer>
+</body>
+</html>
