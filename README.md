@@ -8,6 +8,7 @@ Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
 |---|---|
 | **Guide for the judges** | [JUDGES.md](JUDGES.md): the MVP working, data flow, how to run it, what is new, what is real and what is simulated |
 | **Live app** | https://sifanahabtamu4.github.io/track1_environment/ (phone or laptop, no sign-in, no install) |
+| **Field test video** | [Play](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (live GPS on a tablet, 2:41) |
 | **Test report (PDF)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
 | **Demo video and test report** | [Team Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes) |
 | **Try it in 2 minutes** | [DEMO.md](DEMO.md) |
@@ -23,6 +24,10 @@ Team TriplePoint · Tatweer Hackathon Edition 2 · Track 1: Environment
 <img src="img/readme/share.webp" width="19%" alt="QR code to share the route with the convoy">
 <img src="img/readme/warning.webp" width="19%" alt="Spoken warning: You are on protected plants, follow the blue dashes out">
 </p>
+
+<a href="https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4"><img src="media/athar-field-demo.jpg" width="270" alt="Field test video: a team member walks toward shrubs and a no-entry area with Athar on a tablet; play button"></a>
+
+**Field test with live GPS (2 min 41 s):** a team member walks with Athar on a tablet toward shrubs and a no-entry area drawn in Practice mode. Athar warns before the area, shows the detour, and draws the way out after he walks in. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (opens in the browser) · [file in the repository](media/athar-field-demo.mp4)
 
 ## Results at a glance
 
@@ -152,6 +157,7 @@ Our own team tests also led to changes on 18–19 Dec: a recorded preview drive 
 | `monitor/`, `.github/workflows/` | Satellite check in Google Earth Engine: ran on 18 Dec 2026 (the two "Update satellite flags" commits) and is set to run monthly once the Earth Engine key is added as a repository secret |
 | `milestone3/` | The Milestone 3 version and its evidence |
 | `JUDGES.md` | Proof for the judges in one file |
+| `media/` | Field test video and its preview image |
 | `home/`, `judges.html` | Project page and page for judges |
 
 ## Data, credits and licence

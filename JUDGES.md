@@ -7,6 +7,7 @@ Athar checks an off-road route against the Environment Agency – Abu Dhabi (EAD
 | What | Where |
 |---|---|
 | **Live app** (phone or laptop, no sign-in) | https://sifanahabtamu4.github.io/track1_environment/ (add `?guide=1` for the first-use guide) |
+| **Field test video** (live GPS, in this repository) | [Play](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) · [media/athar-field-demo.mp4](media/athar-field-demo.mp4) |
 | **Test report (PDF, in this repository)** | [Athar_Milestone3_Report.pdf](https://github.com/sifanahabtamu4/track1_environment/blob/main/home/Athar_Milestone3_Report.pdf) |
 | **Demo video, test report, survey results** | [Team Google Drive folder](https://drive.google.com/drive/folders/1RVcE-g2AOxeK4RA_R__iCme9d2dfizes?usp=sharing) |
 | **Try it yourself in 2 minutes** | [DEMO.md](DEMO.md) |
@@ -27,7 +28,11 @@ Athar is software only: there is no hardware. Everything below can be opened and
 <img src="img/readme/warning.webp" width="19%" alt="Spoken warning with the way out">
 </p>
 
-From left to right: a route checked against EAD habitat, one suggested detour, the route receipt, the convoy QR code, and a live warning with the way out. The demo video in the Drive folder shows the same flow in motion.
+From left to right: a route checked against EAD habitat, one suggested detour, the route receipt, the convoy QR code, and a live warning with the way out.
+
+<a href="https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4"><img src="media/athar-field-demo.jpg" width="270" alt="Field test video: a team member walks toward shrubs and a no-entry area with Athar on a tablet; play button"></a>
+
+**Field test with live GPS (2 min 41 s):** a team member walks with Athar on a tablet toward shrubs and a no-entry area drawn in Practice mode. Athar warns before the area, shows the detour, and draws the way out after he walks in. [Play the video](https://sifanahabtamu4.github.io/track1_environment/media/athar-field-demo.mp4) (opens in the browser) · [file in the repository](media/athar-field-demo.mp4)
 
 **Measured on real routes** (route line against EAD's mapped habitat polygons):
 
@@ -139,7 +144,7 @@ Comparison with existing apps (Navra, Desert Maps, GeoEnvAE, onX Offroad and oth
 
 | Real | Simulated, sample or estimated |
 |---|---|
-| EAD Critical Habitat layers, fetched live from EAD's public service (ADSDI) | **Practice mode** uses test areas you place on the map yourself, so anyone can try the warnings anywhere |
+| EAD Critical Habitat layers, fetched live from EAD's public service (ADSDI) | **Practice mode** uses test areas you place on the map yourself, so anyone can try the warnings anywhere. The field test video uses such areas, with real live GPS while walking |
 | The Asab to Hameem drive: a real recorded GPS track (the file is not published, for licence reasons; the figures are reproducible with the analysis script) | **Preview drive** ("Watch it") simulates the car moving along the route |
 | The four official DCT routes, from their published lines | Testers used the live app from Dubai, not in Al Dhafra: real data, simulated trip |
 | Road routing, place search and elevation from live public services | Convoy figures (km of tyre tracks kept off habitat) are an exposure estimate: cars × km saved, not measured damage |
