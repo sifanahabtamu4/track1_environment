@@ -18,7 +18,7 @@ window.LINKS = {
 </script>
 <style>
 @font-face{font-family:Inter;src:url(../inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--ink:#0f1b2d;--sub:#5b6676;--blue:#1769ff;--sand:#f4ede1;--card:#fff;--line:#e6ddcc;--green:#2f7d32}
+:root{--accent:#a4481c;--ink:#0f1b2d;--sub:#5b6676;--blue:#1769ff;--sand:#f4ede1;--card:#fff;--line:#e6ddcc;--green:#2f7d32}
 *{box-sizing:border-box;margin:0}
 html{background:var(--sand)}
 body{font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--ink);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -41,15 +41,16 @@ main{padding:0 22px 48px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-26px;position:relative}
 .card{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:18px;padding:22px 20px 20px;text-decoration:none;box-shadow:0 1px 2px rgba(15,27,45,.06),0 8px 24px rgba(15,27,45,.08);border:1px solid var(--line);transition:transform .15s ease,box-shadow .15s ease}
 .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(15,27,45,.08),0 14px 30px rgba(15,27,45,.12)}
-.card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:8px}
 .ic svg{width:24px;height:24px}
-.c-app .ic{background:#e7efff;color:var(--blue)}
-.c-vid .ic{background:#e7efff;color:var(--blue)}
-.c-rep .ic{background:#e7efff;color:var(--blue)}
+.c-app .ic{background:#f8e7d8;color:var(--accent)}
+.c-vid .ic{background:#f8e7d8;color:var(--accent)}
+.c-rep .ic{background:#f8e7d8;color:var(--accent)}
 .card h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .card p{color:var(--sub);font-size:15px}
-.go{margin-top:auto;padding-top:12px;font-weight:700;font-size:15px;color:var(--blue)}
+.go{margin-top:auto;padding-top:12px;font-weight:700;font-size:15px;color:var(--accent)}
+.card:hover{border-color:#e9c9ad}
 
 [dir=rtl] .go .ar{display:inline-block;transform:scaleX(-1)}
 .card.off{cursor:default;opacity:.75}
