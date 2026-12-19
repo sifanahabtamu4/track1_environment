@@ -180,4 +180,4 @@ We do not claim a partnership. Without a signed agreement or a partner's written
 
 Sifana Habtamu Eshetu · Saron Tesfaye Araya · Amanuel Mulugeta Endale · Japi Gezachew Wolde
 
-The commit history records a month of steady work. Who made which commits, including the team's satellite bot and the AI-assisted Milestone 3 commits, is explained in [README, Team and commit history](README.md#team-and-commit-history).
+The commit history (104 commits, 14–19 Dec 2026) shows who made which changes. Who made which commits, including the team's satellite bot and the AI-assisted Milestone 3 commits, is explained in [README, Team and commit history](README.md#team-and-commit-history).
