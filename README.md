@@ -160,6 +160,6 @@ OpenStreetMap contributors (OpenFreeMap, Valhalla at FOSSGIS, OSRM, Photon); pla
 
 ## Team and commit history
 
-Sifana Habtamu Eshetu · Saron · Amanuel Mulugeta Endale · Japi Gezachew Wolde
+Sifana Habtamu Eshetu · Saron Tesfaye Araya · Amanuel Mulugeta Endale · Japi Gezachew Wolde
 
 All commits come from the team. The first commits (japistud12-cmyk) are Japi's published app; many later ones are Saron's. Two commits titled "Update satellite flags" are made by the team's own GitHub Action (`.github/workflows/satellite-flags.yml`, set up by Saron) and show as "athar-satellite-bot". Sifana Habtamu's commits move the Milestone 3 app into `milestone3/`, bring the final app into this repository with its full history, and add the guide, the receipt redesign and fixes. Commits authored "Claude" (14–15 Dec, Milestone 3) were made with an AI coding assistant (Claude Code) operated by Sifana Habtamu, and reviewed and merged by her through pull requests #1 to #5.

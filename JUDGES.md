@@ -156,6 +156,6 @@ We do not claim a partnership. We have no signed agreement or written confirmati
 
 ## 7. Team and history
 
-Sifana Habtamu Eshetu · Saron Araya · Amanuel Mulugeta Endale · Japi Gezachew Wolde
+Sifana Habtamu Eshetu · Saron Tesfaye Araya · Amanuel Mulugeta Endale · Japi Gezachew Wolde
 
 The commit history shows the work over the month. Who made which commits, including the team's satellite bot and the AI-assisted Milestone 3 commits, is explained in [README, Team and commit history](README.md#team-and-commit-history).
