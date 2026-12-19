@@ -13,20 +13,19 @@
 html{background:var(--sand)}
 body{font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--ink);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;min-height:100vh}
 [dir=rtl] body{letter-spacing:0}
-.hero{position:relative;min-height:min(92vh,860px);overflow:hidden;background:var(--sea);color:#fff;display:flex;flex-direction:column}
-.map{position:absolute;inset:0;width:100%;height:100%;animation:drift 40s ease-in-out infinite alternate;transform-origin:62% 70%}
-@keyframes drift{from{scale:1}to{scale:1.07}}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,51,70,.55) 0%,rgba(14,51,70,0) 34%),linear-gradient(0deg,rgba(244,237,225,1) 0%,rgba(244,237,225,0) 7%)}
-.routes .glow{fill:none;stroke:rgba(90,160,255,.45);stroke-width:16;stroke-linecap:round;stroke-linejoin:round;filter:blur(4px)}
-.routes .rt{fill:none;stroke:#1769ff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 6s ease-in-out .6s infinite}
-.routes .r2{animation-delay:1.6s}
-@keyframes draw{0%{stroke-dashoffset:1}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
-.car circle{fill:#fff;stroke:#1769ff;stroke-width:5}
-.pulse{fill:none;stroke:#fff;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-out infinite}
-.pulse.p2{animation-delay:1.3s}
-@keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
-.town circle{fill:#0f1b2d;stroke:#fff;stroke-width:3}
-.town text{font:700 34px Inter,system-ui,sans-serif;fill:#0f1b2d;paint-order:stroke;stroke:rgba(255,248,236,.9);stroke-width:7px;stroke-linejoin:round}
+.hero{position:relative;min-height:min(84vh,700px);overflow:hidden;background:#1b1a14;color:#fff;display:flex;flex-direction:column}
+.slides{position:absolute;inset:0;overflow:hidden}
+.sl{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;animation:show 42s linear infinite;animation-delay:calc(var(--i) * 6s - 1.5s)}
+@keyframes show{
+  0%{opacity:0;transform:scale(1.04) translate(0,0)}
+  3.6%{opacity:1}
+  14.3%{opacity:1}
+  17.9%{opacity:0;transform:scale(1.14) translate(var(--x),var(--y))}
+  100%{opacity:0;transform:scale(1.14) translate(var(--x),var(--y))}}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,16,26,.78) 0%,rgba(8,16,26,.45) 45%,rgba(8,16,26,.08) 75%),linear-gradient(180deg,rgba(8,16,26,.45) 0%,rgba(8,16,26,0) 30%),linear-gradient(0deg,rgba(244,237,225,1) 0%,rgba(244,237,225,0) 8%)}
+.hero>.top,.hero>.intro,.hero>.chip{z-index:2}
+.chip{position:absolute;right:22px;bottom:64px;background:rgba(8,16,26,.55);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px)}
+[dir=rtl] .chip{right:auto;left:22px}
 .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:18px 22px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
 .brand img{width:38px;height:38px;border-radius:10px}
@@ -39,11 +38,7 @@ h1{font-size:clamp(46px,8vw,84px);line-height:1;font-weight:800;letter-spacing:-
 h1 span{font-weight:600;opacity:.85;font-size:.55em;letter-spacing:0;margin-inline-start:.35em}
 .tag{font-size:clamp(18px,2.6vw,24px);font-weight:600;margin-top:12px;max-width:620px;line-height:1.3;text-shadow:0 1px 10px rgba(0,0,0,.3)}
 .meta{margin-bottom:10px;font-size:14px;font-weight:600;opacity:.9}
-.legend{position:absolute;z-index:2;right:22px;top:76px;display:flex;flex-direction:column;gap:6px;background:rgba(255,250,242,.88);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;backdrop-filter:blur(6px)}
-[dir=rtl] .legend{right:auto;left:22px}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:8px}
-.legend .h{background:#3f7d4c}.legend .r{background:#1769ff;height:5px;border-radius:3px;vertical-align:3px}.legend .v{background:#0f1b2d;border:2px solid #fff;border-radius:50%;width:12px;height:12px}
-.spacer{flex:1}
+[dir=rtl] .spacer{flex:1}
 main{position:relative;z-index:3;padding:0 0 40px;margin-top:-36px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .card{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:18px;padding:22px 20px 20px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(15,27,45,.06),0 10px 30px rgba(15,27,45,.14);border:1px solid var(--line);transition:transform .18s ease,box-shadow .18s ease;animation:up .6s ease both}
@@ -62,23 +57,20 @@ main{position:relative;z-index:3;padding:0 0 40px;margin-top:-36px}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 .intro>*{animation:up .7s ease both}.intro h1{animation-delay:.05s}.intro .tag{animation-delay:.12s}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (max-width:760px){.map{left:50%;right:auto;width:auto;aspect-ratio:2400/1698;translate:-68% 0}.hero::after{background:linear-gradient(180deg,rgba(14,51,70,.85) 0%,rgba(14,51,70,.55) 30%,rgba(14,51,70,0) 52%),linear-gradient(0deg,rgba(244,237,225,1) 0%,rgba(244,237,225,0) 7%)}.cards{grid-template-columns:1fr}.hero{min-height:640px}.legend{top:auto;bottom:56px;right:14px;font-size:12px;padding:8px 10px}main{margin-top:-30px}.town text{font-size:44px}}
-@media (prefers-reduced-motion:reduce){.map,.card,.intro>*{animation:none}.routes .rt{animation:none;stroke-dashoffset:0}.pulse{animation:none;opacity:.6}.car{display:none}}
+@media (max-width:760px){.cards{grid-template-columns:1fr}.hero{min-height:600px}.chip{bottom:52px;right:14px}.hero::after{background:linear-gradient(180deg,rgba(8,16,26,.8) 0%,rgba(8,16,26,.5) 45%,rgba(8,16,26,.15) 80%),linear-gradient(0deg,rgba(244,237,225,1) 0%,rgba(244,237,225,0) 8%)}@media (prefers-reduced-motion:reduce){.card,.intro>*{animation:none}.sl{animation:none}.sl:first-child{opacity:1}}
 </style>
 </head>
 <body>
 <header class="hero">
-  <svg class="map" viewBox="0 0 2400 1698" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <image href="aldhafra.webp" width="2400" height="1698"/>
-      <g class="routes">
-        <path class="glow" d="M1374.8,1451.0 L1377.8,1450.7 L1381.9,1451.7 L1389.8,1447.8 L1392.7,1443.6 L1398.2,1442.9 L1401.0,1443.4 L1408.1,1446.7 L1410.7,1444.1 L1411.8,1441.3 L1417.1,1439.1 L1419.9,1439.6 L1425.5,1442.4 L1427.0,1445.0 L1435.1,1451.1 L1441.5,1450.0 L1446.2,1446.9 L1448.0,1443.2 L1454.6,1440.8 L1461.9,1442.8 L1468.1,1447.9 L1470.2,1452.9 L1467.8,1457.2 L1470.4,1463.8 L1474.8,1472.3 L1481.0,1471.6 L1482.6,1473.0 L1494.2,1471.4 L1501.2,1474.5 L1506.6,1477.6 L1509.5,1476.4 L1512.9,1478.7 L1517.2,1475.5 L1518.0,1473.9 L1525.9,1474.7 L1530.9,1475.3 L1533.4,1476.7 L1537.1,1479.5 L1542.6,1481.3 L1548.1,1480.2 L1552.8,1481.8 L1557.6,1485.2 L1565.4,1488.9 L1566.2,1492.4 L1565.9,1493.8 L1567.2,1495.2 L1567.0,1497.9 L1567.4,1499.3 L1571.2,1499.5 L1574.0,1501.1 L1579.7,1500.8 L1585.7,1501.0 L1591.2,1500.0 L1593.0,1497.3 L1600.5,1498.0 L1605.8,1496.2 L1615.1,1505.3 L1623.0,1505.3 L1632.3,1507.8 L1642.0,1505.8 L1651.6,1496.3 L1658.8,1495.4 L1661.7,1493.5 L1662.1,1489.9 L1668.9,1498.6 L1671.4,1501.0 L1686.6,1502.4 L1695.9,1497.8 L1701.0,1496.8 L1705.2,1502.4 L1704.8,1505.5 L1719.5,1506.9 L1722.5,1508.5 L1725.9,1506.7 L1734.5,1507.4 L1745.9,1504.6 L1751.1,1503.6 L1754.8,1503.1 L1766.4,1500.0 L1769.2,1500.5 L1778.9,1500.5 L1786.0,1499.8 L1791.3,1502.3 L1795.1,1505.2 L1802.6,1503.5 L1811.2,1503.8 L1813.0,1505.9 L1814.0,1506.0 L1814.0,1500.1 L1817.0,1498.5 L1816.7,1494.3 L1812.5,1485.1 L1817.5,1479.2 L1814.1,1477.6 L1814.3,1469.5 L1813.5,1460.8 L1818.4,1454.9 L1823.5,1445.6 L1832.0,1439.8 L1841.3,1430.7 L1847.8,1419.2 L1860.6,1412.8 L1874.2,1408.0 L1887.7,1400.0 L1893.9,1395.7 L1899.3,1392.2"/><path class="rt" pathLength="1" d="M1374.8,1451.0 L1377.8,1450.7 L1381.9,1451.7 L1389.8,1447.8 L1392.7,1443.6 L1398.2,1442.9 L1401.0,1443.4 L1408.1,1446.7 L1410.7,1444.1 L1411.8,1441.3 L1417.1,1439.1 L1419.9,1439.6 L1425.5,1442.4 L1427.0,1445.0 L1435.1,1451.1 L1441.5,1450.0 L1446.2,1446.9 L1448.0,1443.2 L1454.6,1440.8 L1461.9,1442.8 L1468.1,1447.9 L1470.2,1452.9 L1467.8,1457.2 L1470.4,1463.8 L1474.8,1472.3 L1481.0,1471.6 L1482.6,1473.0 L1494.2,1471.4 L1501.2,1474.5 L1506.6,1477.6 L1509.5,1476.4 L1512.9,1478.7 L1517.2,1475.5 L1518.0,1473.9 L1525.9,1474.7 L1530.9,1475.3 L1533.4,1476.7 L1537.1,1479.5 L1542.6,1481.3 L1548.1,1480.2 L1552.8,1481.8 L1557.6,1485.2 L1565.4,1488.9 L1566.2,1492.4 L1565.9,1493.8 L1567.2,1495.2 L1567.0,1497.9 L1567.4,1499.3 L1571.2,1499.5 L1574.0,1501.1 L1579.7,1500.8 L1585.7,1501.0 L1591.2,1500.0 L1593.0,1497.3 L1600.5,1498.0 L1605.8,1496.2 L1615.1,1505.3 L1623.0,1505.3 L1632.3,1507.8 L1642.0,1505.8 L1651.6,1496.3 L1658.8,1495.4 L1661.7,1493.5 L1662.1,1489.9 L1668.9,1498.6 L1671.4,1501.0 L1686.6,1502.4 L1695.9,1497.8 L1701.0,1496.8 L1705.2,1502.4 L1704.8,1505.5 L1719.5,1506.9 L1722.5,1508.5 L1725.9,1506.7 L1734.5,1507.4 L1745.9,1504.6 L1751.1,1503.6 L1754.8,1503.1 L1766.4,1500.0 L1769.2,1500.5 L1778.9,1500.5 L1786.0,1499.8 L1791.3,1502.3 L1795.1,1505.2 L1802.6,1503.5 L1811.2,1503.8 L1813.0,1505.9 L1814.0,1506.0 L1814.0,1500.1 L1817.0,1498.5 L1816.7,1494.3 L1812.5,1485.1 L1817.5,1479.2 L1814.1,1477.6 L1814.3,1469.5 L1813.5,1460.8 L1818.4,1454.9 L1823.5,1445.6 L1832.0,1439.8 L1841.3,1430.7 L1847.8,1419.2 L1860.6,1412.8 L1874.2,1408.0 L1887.7,1400.0 L1893.9,1395.7 L1899.3,1392.2"/>
-        <path class="glow" d="M1989.1,1210.8 L1998.2,1206.9 L2008.2,1203.9 L2028.9,1207.4 L2035.1,1222.6 L2048.5,1231.9 L2061.5,1232.9 L2066.5,1228.9 L2080.2,1228.9 L2079.7,1235.0 L2075.3,1242.2 L2071.8,1247.7 L2064.0,1250.1 L2049.9,1252.8 L2044.7,1267.1 L2044.0,1277.7 L2047.6,1293.4 L2047.9,1308.2 L2032.6,1323.3 L2015.0,1344.2 L1999.5,1365.3 L1986.0,1370.6 L1979.1,1359.7 L1948.9,1383.6"/><path class="rt r2" pathLength="1" d="M1989.1,1210.8 L1998.2,1206.9 L2008.2,1203.9 L2028.9,1207.4 L2035.1,1222.6 L2048.5,1231.9 L2061.5,1232.9 L2066.5,1228.9 L2080.2,1228.9 L2079.7,1235.0 L2075.3,1242.2 L2071.8,1247.7 L2064.0,1250.1 L2049.9,1252.8 L2044.7,1267.1 L2044.0,1277.7 L2047.6,1293.4 L2047.9,1308.2 L2032.6,1323.3 L2015.0,1344.2 L1999.5,1365.3 L1986.0,1370.6 L1979.1,1359.7 L1948.9,1383.6"/>
-      </g>
-      <g class="car"><circle r="11"/><animateMotion dur="14s" repeatCount="indefinite" path="M1374.8,1451.0 L1377.8,1450.7 L1381.9,1451.7 L1389.8,1447.8 L1392.7,1443.6 L1398.2,1442.9 L1401.0,1443.4 L1408.1,1446.7 L1410.7,1444.1 L1411.8,1441.3 L1417.1,1439.1 L1419.9,1439.6 L1425.5,1442.4 L1427.0,1445.0 L1435.1,1451.1 L1441.5,1450.0 L1446.2,1446.9 L1448.0,1443.2 L1454.6,1440.8 L1461.9,1442.8 L1468.1,1447.9 L1470.2,1452.9 L1467.8,1457.2 L1470.4,1463.8 L1474.8,1472.3 L1481.0,1471.6 L1482.6,1473.0 L1494.2,1471.4 L1501.2,1474.5 L1506.6,1477.6 L1509.5,1476.4 L1512.9,1478.7 L1517.2,1475.5 L1518.0,1473.9 L1525.9,1474.7 L1530.9,1475.3 L1533.4,1476.7 L1537.1,1479.5 L1542.6,1481.3 L1548.1,1480.2 L1552.8,1481.8 L1557.6,1485.2 L1565.4,1488.9 L1566.2,1492.4 L1565.9,1493.8 L1567.2,1495.2 L1567.0,1497.9 L1567.4,1499.3 L1571.2,1499.5 L1574.0,1501.1 L1579.7,1500.8 L1585.7,1501.0 L1591.2,1500.0 L1593.0,1497.3 L1600.5,1498.0 L1605.8,1496.2 L1615.1,1505.3 L1623.0,1505.3 L1632.3,1507.8 L1642.0,1505.8 L1651.6,1496.3 L1658.8,1495.4 L1661.7,1493.5 L1662.1,1489.9 L1668.9,1498.6 L1671.4,1501.0 L1686.6,1502.4 L1695.9,1497.8 L1701.0,1496.8 L1705.2,1502.4 L1704.8,1505.5 L1719.5,1506.9 L1722.5,1508.5 L1725.9,1506.7 L1734.5,1507.4 L1745.9,1504.6 L1751.1,1503.6 L1754.8,1503.1 L1766.4,1500.0 L1769.2,1500.5 L1778.9,1500.5 L1786.0,1499.8 L1791.3,1502.3 L1795.1,1505.2 L1802.6,1503.5 L1811.2,1503.8 L1813.0,1505.9 L1814.0,1506.0 L1814.0,1500.1 L1817.0,1498.5 L1816.7,1494.3 L1812.5,1485.1 L1817.5,1479.2 L1814.1,1477.6 L1814.3,1469.5 L1813.5,1460.8 L1818.4,1454.9 L1823.5,1445.6 L1832.0,1439.8 L1841.3,1430.7 L1847.8,1419.2 L1860.6,1412.8 L1874.2,1408.0 L1887.7,1400.0 L1893.9,1395.7 L1899.3,1392.2"/></g>
-      <g class="car"><circle r="11"/><animateMotion dur="9s" repeatCount="indefinite" path="M1989.1,1210.8 L1998.2,1206.9 L2008.2,1203.9 L2028.9,1207.4 L2035.1,1222.6 L2048.5,1231.9 L2061.5,1232.9 L2066.5,1228.9 L2080.2,1228.9 L2079.7,1235.0 L2075.3,1242.2 L2071.8,1247.7 L2064.0,1250.1 L2049.9,1252.8 L2044.7,1267.1 L2044.0,1277.7 L2047.6,1293.4 L2047.9,1308.2 L2032.6,1323.3 L2015.0,1344.2 L1999.5,1365.3 L1986.0,1370.6 L1979.1,1359.7 L1948.9,1383.6"/></g>
-      <g transform="translate(1608.6,1280.2)"><circle class="pulse" r="18"/><circle class="pulse p2" r="18"/></g>
-      <g class="town" transform="translate(973.0,785.1)"><circle r="7"/><text x="18" y="10">Ghayathi</text></g><g class="town" transform="translate(1556.8,898.3)"><circle r="7"/><text x="18" y="10">Madinat Zayed</text></g><g class="town" transform="translate(1608.6,1280.2)"><circle r="7"/><text x="18" y="10">Mezaira'a</text></g><g class="town" transform="translate(1945.9,1400.5)"><circle r="7"/><text x="18" y="10">Hameem</text></g>
-    </svg>
+  <div class="slides" aria-hidden="true">
+    <div class="sl" style="--i:0;--x:-3%;--y:-2%;background-image:url(s1.webp)"></div>
+    <div class="sl" style="--i:1;--x:3%;--y:-1%;background-image:url(s2.webp)"></div>
+    <div class="sl" style="--i:2;--x:-2%;--y:2%;background-image:url(s3.webp)"></div>
+    <div class="sl" style="--i:3;--x:2%;--y:-2%;background-image:url(s4.webp)"></div>
+    <div class="sl" style="--i:4;--x:-3%;--y:1%;background-image:url(s5.webp)"></div>
+    <div class="sl" style="--i:5;--x:3%;--y:2%;background-image:url(s6.webp)"></div>
+    <div class="sl" style="--i:6;--x:-2%;--y:-1%;background-image:url(s7.webp)"></div>
+  </div>
   <div class="top">
     <div class="brand"><img src="../icon-192.png" alt=""><span data-t="team">Team TriplePoint</span></div>
     <button class="lang" id="lang" type="button" aria-label="Switch language">العربية</button>
@@ -88,11 +80,7 @@ footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:v
     <h1>Athar<span>أثر</span></h1>
     <p class="tag" data-t="tag">Keeps off-road convoys in Al Dhafra off protected desert plants.</p>
   </div>
-  <div class="legend" aria-hidden="true">
-    <span><i class="h"></i><span data-t="lgH">EAD critical habitat</span></span>
-    <span><i class="r"></i><span data-t="lgR">Desert routes</span></span>
-    <span><i class="v"></i><span data-t="lgV">Demo day, Mezaira'a</span></span>
-  </div>
+  <p class="chip" data-t="chip">Real screens from the Athar app</p>
   <div class="spacer"></div>
 </header>
 
@@ -120,7 +108,7 @@ footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:v
     </section>
     <footer>
       <span data-t="names">Sifana Habtamu Eshetu · Amanuel Mulugeta Endale · Japi Gezachew Wolde · Saron Araya</span>
-      <span data-t="map">Map: EAD Critical Habitat (layer 147) via ADSDI · coastline Natural Earth</span>
+      <span data-t="map">Background: screens from the Athar app. Imagery: Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0, modified Copernicus Sentinel data) · map data © OpenStreetMap contributors · habitat: EAD via ADSDI</span>
     </footer>
   </div>
 </main>
@@ -131,12 +119,12 @@ footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:v
     team: 'فريق TriplePoint',
     tag: 'يُبقي قوافل الطرق الوعرة في الظفرة بعيدًا عن النباتات الصحراوية المحمية.',
     meta: 'هاكاثون تطوير، النسخة الثانية · المسار الأول: البيئة',
-    lgH: 'الموائل الحرجة لهيئة البيئة', lgR: 'مسارات صحراوية', lgV: 'يوم العرض، مزيرعة',
+    chip: 'لقطات حقيقية من تطبيق أثر',
     appH: 'افتح التطبيق', appP: 'افحص المسار على خريطة الموائل الحرجة لهيئة البيئة، واقبل التحويلات، وشارك المسار مع القافلة. يعمل على الهاتف أو الحاسوب، دون تسجيل دخول.', appGo: 'افتح أثر',
     vidH: 'شاهد الفيديو', vidP: 'فيديو العرض، في مجلد الفريق على Google Drive.', vidGo: 'شغّل الفيديو',
     repH: 'اقرأ التقرير', repP: 'تقرير الاختبار الكامل ونتائج استبيان المختبِرين.', repGo: 'افتح التقرير',
     names: 'سفانة هبتامو إشيتو · أمانوئيل موليغيتا إندالي · جابي جيزاتشيو ولدي · سارون أرايا',
-    map: 'الخريطة: الموائل الحرجة لهيئة البيئة (الطبقة 147) عبر ADSDI · الساحل من Natural Earth'
+    map: 'الخلفية: لقطات من تطبيق أثر. الصور: Sentinel-2 cloudless 2025 من EOX (CC BY-NC-SA 4.0، بيانات Copernicus Sentinel معدّلة) · بيانات الخريطة © مساهمو OpenStreetMap · الموائل: هيئة البيئة عبر ADSDI'
   };
   var EN = {}; document.querySelectorAll('[data-t]').forEach(function (e) { EN[e.dataset.t] = e.textContent; });
   var lb = document.getElementById('lang');
