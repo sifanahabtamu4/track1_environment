@@ -56,17 +56,27 @@ main{padding:0 22px 40px}
 .card.off:hover{transform:none}
 .card.off .go{color:var(--sub)}
 .card.off .go .ar{display:none}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
-.stat{padding:4px 2px}
-.stat b{display:block;font-size:clamp(28px,4.2vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.stat span{color:var(--sub);font-size:14px}
-.note{margin-top:14px;color:var(--sub);font-size:13.5px;max-width:760px}
 .more{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .more a{border:1px solid var(--line);background:#fffaf2;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;text-decoration:none}
 .more a:hover{background:#fff}
 footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:var(--sub);font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-@media (max-width:760px){.cards,.stats{grid-template-columns:1fr}.cards{margin-top:-20px}.hero{min-height:50vh}.stats{gap:6px}}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+.how{margin-top:44px}
+.how h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin-bottom:14px}
+[dir=rtl] .how h3{letter-spacing:0;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:st}
+.step{display:flex;gap:14px;align-items:flex-start;background:#fffaf2;border:1px solid var(--line);border-radius:16px;padding:14px}
+.step img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none;background:#efe3cc}
+.step b{display:block;font-size:16px;margin-bottom:3px}
+.step b::before{counter-increment:st;content:counter(st);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-inline-end:8px;vertical-align:1px}
+.step p{color:var(--sub);font-size:14.5px}
+.hero h1,.hero .tag,.hero .meta{text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hero .tag{animation:up .6s ease both .05s}.hero h1{animation:up .6s ease both}
+.cards .card{animation:up .55s ease both}.cards .card:nth-child(2){animation-delay:.07s}.cards .card:nth-child(3){animation-delay:.14s}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.c-app{background:linear-gradient(180deg,#fff 0%,#f6f9ff 100%)}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+@media (max-width:760px){.cards{grid-template-columns:1fr;margin-top:-20px}.hero{min-height:52vh}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.hero h1,.hero .tag,.cards .card{animation:none}}
 </style>
 </head>
 <body>
@@ -94,7 +104,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:v
       <a class="card c-vid" id="lVid" href="#" target="_blank" rel="noopener">
         <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></div>
         <h2 data-t="vidH">Watch the video</h2>
-        <p data-t="vidP">A three-minute demo: a real 106 km drive, the detours, sharing with the convoy and the voice guidance.</p>
+        <p data-t="vidP">A short demo: a real drive through Al Dhafra, the detours, sharing with the convoy and the voice guidance.</p>
         <span class="go"><span data-t="vidGo">Play video</span> <span class="ar">→</span></span>
       </a>
       <a class="card c-rep" id="lRep" href="#" target="_blank" rel="noopener">
@@ -105,15 +115,18 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:v
       </a>
     </section>
 
-    <section class="stats" aria-label="Measured result">
-      <div class="stat"><b><bdi dir="ltr">−87%</bdi></b><span data-t="s1">protected habitat crossed on a real Asab to Hameem drive (7.16 km → 0.90 km)</span></div>
-      <div class="stat"><b><bdi dir="ltr">+2.5%</bdi></b><span data-t="s2">extra distance for the safer route (106.1 km → 108.8 km)</span></div>
-      <div class="stat"><b><bdi dir="ltr">≈ 63</bdi></b><span data-t="s3">vehicle-km kept off protected plants by a 10-car convoy on one trip</span></div>
+
+    <section class="how" aria-labelledby="howH">
+      <h3 id="howH" data-t="howH">How it works</h3>
+      <div class="steps">
+        <div class="step"><img src="../shrub.webp" alt="" loading="lazy"><div><b data-t="h1">Check the route</b><p data-t="h1p">Load a GPX file or draw a line. Athar marks every stretch that crosses EAD critical habitat.</p></div></div>
+        <div class="step"><img src="../habitat.webp" alt="" loading="lazy"><div><b data-t="h2">Choose the detours</b><p data-t="h2p">It suggests short detours around the plants and checks the ground they cross. The leader decides.</p></div></div>
+        <div class="step"><img src="../dune.webp" alt="" loading="lazy"><div><b data-t="h3">Share and drive</b><p data-t="h3p">The convoy scans one QR code. Voice guidance in Arabic or English warns before each area and shows the way out.</p></div></div>
+      </div>
     </section>
-    <p class="note" data-t="note">Habitat data: EAD Critical Habitat layers via ADSDI. The convoy figure is an exposure estimate, not measured damage.</p>
 
     <nav class="more">
-      <a id="lDemo" href="#" target="_blank" rel="noopener" data-t="demo">Try it in 2 minutes</a>
+      <a id="lDemo" href="#" target="_blank" rel="noopener" data-t="demo">Quick demo guide</a>
       <a id="lRepo" href="#" target="_blank" rel="noopener" data-t="repo">Source code on GitHub</a>
       <a href="../?guide=1" data-t="guide">Open the app with the guide</a>
     </nav>
@@ -133,13 +146,10 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:v
     tag: 'يُبقي قوافل الطرق الوعرة في الظفرة بعيدًا عن النباتات الصحراوية المحمية.',
     meta: 'هاكاثون تطوير، النسخة الثانية · المسار الأول: البيئة',
     appH: 'افتح التطبيق', appP: 'افحص المسار على خريطة الموائل الحرجة لهيئة البيئة، واقبل التحويلات، وشارك المسار مع القافلة. يعمل على الهاتف أو الحاسوب، دون تسجيل دخول.', appGo: 'افتح أثر',
-    vidH: 'شاهد الفيديو', vidP: 'عرض مدته ثلاث دقائق: رحلة حقيقية طولها 106 كم، والتحويلات، والمشاركة مع القافلة، والإرشاد الصوتي.', vidGo: 'شغّل الفيديو',
+    vidH: 'شاهد الفيديو', vidP: 'عرض قصير: رحلة حقيقية في الظفرة، والتحويلات، والمشاركة مع القافلة، والإرشاد الصوتي.', vidGo: 'شغّل الفيديو',
     repH: 'اقرأ التقرير', repP: 'المشكلة، وكيف جرّبه أشخاص حقيقيون، والنتيجة المقيسة، ومصادر البيانات، والقيود التي نذكرها بوضوح.', repGo: 'افتح التقرير',
-    s1: 'من الموائل المحمية التي يعبرها مسار حقيقي من عصب إلى حميم (7.16 كم ← 0.90 كم)',
-    s2: 'مسافة إضافية للمسار الأكثر أمانًا (106.1 كم ← 108.8 كم)',
-    s3: 'مركبة-كم تبقى بعيدًا عن النباتات المحمية لقافلة من 10 سيارات في رحلة واحدة',
-    note: 'بيانات الموائل: طبقات الموائل الحرجة لهيئة البيئة – أبوظبي عبر ADSDI. رقم القافلة تقدير للتعرّض، وليس ضررًا مقيسًا.',
-    demo: 'جرّبه في دقيقتين', repo: 'الشيفرة المصدرية على GitHub', guide: 'افتح التطبيق مع الدليل',
+    howH: 'كيف يعمل', h1: 'افحص المسار', h1p: 'حمّل ملف GPX أو ارسم خطًا. يحدد أثر كل جزء يعبر الموائل الحرجة لهيئة البيئة.', h2: 'اختر التحويلات', h2p: 'يقترح تحويلات قصيرة حول النباتات ويفحص الأرض التي تمر بها. القرار لقائد القافلة.', h3: 'شارك وانطلق', h3p: 'تمسح القافلة رمز QR واحدًا. ينبّه الإرشاد الصوتي بالعربية أو الإنجليزية قبل كل منطقة ويُظهر طريق الخروج.',
+    demo: 'دليل العرض السريع', repo: 'الشيفرة المصدرية على GitHub', guide: 'افتح التطبيق مع الدليل',
     names: 'سفانة هبتامو إشيتو · سارون · أمانوئيل موليغيتا إندالي · جابي جيزاتشيو ولدي',
     lic: 'مفتوح المصدر (رخصة MIT لشيفرة الفريق)',
     soon: 'قريبًا', soonP: 'سيُضاف رابط الفيديو قبل موعد التسليم.'
